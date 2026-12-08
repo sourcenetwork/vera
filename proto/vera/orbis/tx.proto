@@ -36,6 +36,8 @@ service Msg {
   rpc SubmitReport(MsgSubmitReport) returns (MsgSubmitReportResponse);
   rpc StoreDocument(MsgStoreDocument) returns (MsgStoreDocumentResponse);
   rpc StoreKeyDerivation(MsgStoreKeyDerivation) returns (MsgStoreKeyDerivationResponse);
+  rpc SetZkTicketAuth(MsgSetZkTicketAuth) returns (MsgSetZkTicketAuthResponse);
+  rpc RetireZkTicketAuth(MsgRetireZkTicketAuth) returns (MsgRetireZkTicketAuthResponse);
   rpc CreateNodeInfo(MsgCreateNodeInfo) returns (MsgCreateNodeInfoResponse);
   rpc UpdateNodePeerId(MsgUpdateNodePeerId) returns (MsgUpdateNodePeerIdResponse);
   rpc TransferNodeController(MsgTransferNodeController) returns (MsgTransferNodeControllerResponse);
@@ -309,6 +311,40 @@ message MsgStoreKeyDerivation {
 message MsgStoreKeyDerivationResponse {
   string key_derivation_id = 1;
 }
+
+// MsgSetZkTicketAuth installs or updates the ZkTicketAuth side-record for an
+// existing KeyDerivation or Document, authorized by comparing creator
+// (resolved to a DID) against that object's own stored creator_did.
+message MsgSetZkTicketAuth {
+  option (cosmos.msg.v1.signer) = "creator";
+  string creator = 1;
+  string object_id = 2;
+  // The revision the creator believes is current (0 to install for the
+  // first time). Rejected if it doesn't match the chain's own revision for
+  // this object_id -- a compare-and-swap precondition, not client state.
+  uint64 expected_revision = 3;
+  string owner_secret_commitment = 4;
+  string suite_id = 5;
+  uint64 circuit_version = 6;
+  string verifying_key = 7;
+  string proving_artifacts_digest = 8;
+}
+
+message MsgSetZkTicketAuthResponse {
+  // The new revision after this update (expected_revision + 1).
+  uint64 revision = 1;
+}
+
+// MsgRetireZkTicketAuth deletes the ZkTicketAuth side-record for an existing
+// KeyDerivation or Document, authorized the same way as MsgSetZkTicketAuth.
+message MsgRetireZkTicketAuth {
+  option (cosmos.msg.v1.signer) = "creator";
+  string creator = 1;
+  string object_id = 2;
+  uint64 expected_revision = 3;
+}
+
+message MsgRetireZkTicketAuthResponse {}
 
 message MsgCreateNodeInfo {
   option (cosmos.msg.v1.signer) = "creator";

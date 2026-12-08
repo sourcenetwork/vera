@@ -43,6 +43,12 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 					Short:     "Query key derivations",
 				},
 				{
+					RpcMethod:      "ZkTicketAuth",
+					Use:            "zk-ticket-auth [object_id]",
+					Short:          "Query the ZK ticket-authorization side-record for a key derivation or document",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "object_id"}},
+				},
+				{
 					RpcMethod:      "NodeInfo",
 					Use:            "node-info [node_key]",
 					Short:          "Query node info by node key",
@@ -151,6 +157,18 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 					Use:            "store-key-derivation [ring_id] [derivation] [policy_id] [resource] [permission]",
 					Short:          "Store an Orbis key derivation",
 					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "ring_id"}, {ProtoField: "derivation"}, {ProtoField: "policy_id"}, {ProtoField: "resource"}, {ProtoField: "permission"}},
+				},
+				{
+					RpcMethod:      "SetZkTicketAuth",
+					Use:            "set-zk-ticket-auth [object_id] [expected_revision] [owner_secret_commitment] [suite_id] [circuit_version] [verifying_key] [proving_artifacts_digest]",
+					Short:          "Install or update a ZK ticket-authorization side-record for a key derivation or document",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "object_id"}, {ProtoField: "expected_revision"}, {ProtoField: "owner_secret_commitment"}, {ProtoField: "suite_id"}, {ProtoField: "circuit_version"}, {ProtoField: "verifying_key"}, {ProtoField: "proving_artifacts_digest"}},
+				},
+				{
+					RpcMethod:      "RetireZkTicketAuth",
+					Use:            "retire-zk-ticket-auth [object_id] [expected_revision]",
+					Short:          "Delete a ZK ticket-authorization side-record for a key derivation or document",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "object_id"}, {ProtoField: "expected_revision"}},
 				},
 				{
 					RpcMethod:      "CreateNodeInfo",

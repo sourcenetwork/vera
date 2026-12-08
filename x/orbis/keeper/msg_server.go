@@ -1209,3 +1209,97 @@ func (k *Keeper) StoreKeyDerivation(goCtx context.Context, msg *types.MsgStoreKe
 
 	return &types.MsgStoreKeyDerivationResponse{KeyDerivationId: keyDerivationID}, nil
 }
+
+// SetZkTicketAuth installs or updates the ZK ticket-authorization
+// side-record for an existing KeyDerivation or Document. Authorized by
+// comparing the tx signer (resolved to a DID) against that target's own
+// stored creator_did -- not an ACP policy check, since this is the
+// object's owner managing their own configuration, not a ring-governed
+// change. expected_revision is a compare-and-swap precondition: 0 to
+// install for the first time (no record exists yet), or the revision the
+// creator believes is current to update it.
+func (k *Keeper) SetZkTicketAuth(goCtx context.Context, msg *types.MsgSetZkTicketAuth) (*types.MsgSetZkTicketAuthResponse, error) {
+	ctx := sdk.UnwrapSDKContext(goCtx)
+
+	creatorDID, err := k.GetAcpKeeper().GetActorDID(ctx, msg.Creator)
+	if err != nil {
+		return nil, err
+	}
+
+	targetCreatorDID, err := k.resolveZkTicketAuthTargetCreatorDID(goCtx, msg.ObjectId)
+	if err != nil {
+		return nil, err
+	}
+	if targetCreatorDID != creatorDID {
+		return nil, types.ErrUnauthorizedZkTicketAuthUpdate
+	}
+
+	currentRevision := uint64(0)
+	if existing := k.GetZkTicketAuth(goCtx, msg.ObjectId); existing != nil {
+		currentRevision = existing.Revision
+	}
+	if msg.ExpectedRevision != currentRevision {
+		return nil, types.ErrZkTicketAuthRevisionMismatch
+	}
+
+	newRevision := currentRevision + 1
+	record := types.ZkTicketAuth{
+		ObjectId:               msg.ObjectId,
+		Revision:               newRevision,
+		OwnerSecretCommitment:  msg.OwnerSecretCommitment,
+		SuiteId:                msg.SuiteId,
+		CircuitVersion:         msg.CircuitVersion,
+		VerifyingKey:           msg.VerifyingKey,
+		ProvingArtifactsDigest: msg.ProvingArtifactsDigest,
+	}
+	k.PutZkTicketAuth(goCtx, record)
+
+	if err := ctx.EventManager().EmitTypedEvent(&types.EventZkTicketAuthSet{
+		ObjectId:   msg.ObjectId,
+		CreatorDid: creatorDID,
+		Revision:   newRevision,
+	}); err != nil {
+		return nil, err
+	}
+
+	return &types.MsgSetZkTicketAuthResponse{Revision: newRevision}, nil
+}
+
+// RetireZkTicketAuth deletes the ZK ticket-authorization side-record for an
+// existing KeyDerivation or Document, authorized the same way as
+// SetZkTicketAuth.
+func (k *Keeper) RetireZkTicketAuth(goCtx context.Context, msg *types.MsgRetireZkTicketAuth) (*types.MsgRetireZkTicketAuthResponse, error) {
+	ctx := sdk.UnwrapSDKContext(goCtx)
+
+	creatorDID, err := k.GetAcpKeeper().GetActorDID(ctx, msg.Creator)
+	if err != nil {
+		return nil, err
+	}
+
+	targetCreatorDID, err := k.resolveZkTicketAuthTargetCreatorDID(goCtx, msg.ObjectId)
+	if err != nil {
+		return nil, err
+	}
+	if targetCreatorDID != creatorDID {
+		return nil, types.ErrUnauthorizedZkTicketAuthUpdate
+	}
+
+	existing := k.GetZkTicketAuth(goCtx, msg.ObjectId)
+	if existing == nil {
+		return nil, types.ErrZkTicketAuthNotFound
+	}
+	if msg.ExpectedRevision != existing.Revision {
+		return nil, types.ErrZkTicketAuthRevisionMismatch
+	}
+
+	k.DeleteZkTicketAuth(goCtx, msg.ObjectId)
+
+	if err := ctx.EventManager().EmitTypedEvent(&types.EventZkTicketAuthRetired{
+		ObjectId:   msg.ObjectId,
+		CreatorDid: creatorDID,
+	}); err != nil {
+		return nil, err
+	}
+
+	return &types.MsgRetireZkTicketAuthResponse{}, nil
+}

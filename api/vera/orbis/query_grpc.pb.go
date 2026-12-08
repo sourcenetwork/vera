@@ -26,6 +26,7 @@ const (
 	Query_Documents_FullMethodName             = "/vera.orbis.Query/Documents"
 	Query_KeyDerivation_FullMethodName         = "/vera.orbis.Query/KeyDerivation"
 	Query_KeyDerivations_FullMethodName        = "/vera.orbis.Query/KeyDerivations"
+	Query_ZkTicketAuth_FullMethodName          = "/vera.orbis.Query/ZkTicketAuth"
 	Query_NodeInfo_FullMethodName              = "/vera.orbis.Query/NodeInfo"
 	Query_NodeDemerits_FullMethodName          = "/vera.orbis.Query/NodeDemerits"
 	Query_AcceptedReportSession_FullMethodName = "/vera.orbis.Query/AcceptedReportSession"
@@ -51,6 +52,10 @@ type QueryClient interface {
 	KeyDerivation(ctx context.Context, in *QueryKeyDerivationRequest, opts ...grpc.CallOption) (*QueryKeyDerivationResponse, error)
 	// KeyDerivations queries key derivations.
 	KeyDerivations(ctx context.Context, in *QueryKeyDerivationsRequest, opts ...grpc.CallOption) (*QueryKeyDerivationsResponse, error)
+	// ZkTicketAuth queries the ZK ticket-authorization side-record for a
+	// KeyDerivation or Document by its object_id. Returns an unset
+	// zk_ticket_auth (not an error) when no record has been installed.
+	ZkTicketAuth(ctx context.Context, in *QueryZkTicketAuthRequest, opts ...grpc.CallOption) (*QueryZkTicketAuthResponse, error)
 	// NodeInfo queries node info by node key.
 	NodeInfo(ctx context.Context, in *QueryNodeInfoRequest, opts ...grpc.CallOption) (*QueryNodeInfoResponse, error)
 	// NodeDemerits queries a node's demerit score in a ring.
@@ -140,6 +145,16 @@ func (c *queryClient) KeyDerivations(ctx context.Context, in *QueryKeyDerivation
 	return out, nil
 }
 
+func (c *queryClient) ZkTicketAuth(ctx context.Context, in *QueryZkTicketAuthRequest, opts ...grpc.CallOption) (*QueryZkTicketAuthResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(QueryZkTicketAuthResponse)
+	err := c.cc.Invoke(ctx, Query_ZkTicketAuth_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *queryClient) NodeInfo(ctx context.Context, in *QueryNodeInfoRequest, opts ...grpc.CallOption) (*QueryNodeInfoResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(QueryNodeInfoResponse)
@@ -190,6 +205,10 @@ type QueryServer interface {
 	KeyDerivation(context.Context, *QueryKeyDerivationRequest) (*QueryKeyDerivationResponse, error)
 	// KeyDerivations queries key derivations.
 	KeyDerivations(context.Context, *QueryKeyDerivationsRequest) (*QueryKeyDerivationsResponse, error)
+	// ZkTicketAuth queries the ZK ticket-authorization side-record for a
+	// KeyDerivation or Document by its object_id. Returns an unset
+	// zk_ticket_auth (not an error) when no record has been installed.
+	ZkTicketAuth(context.Context, *QueryZkTicketAuthRequest) (*QueryZkTicketAuthResponse, error)
 	// NodeInfo queries node info by node key.
 	NodeInfo(context.Context, *QueryNodeInfoRequest) (*QueryNodeInfoResponse, error)
 	// NodeDemerits queries a node's demerit score in a ring.
@@ -229,6 +248,9 @@ func (UnimplementedQueryServer) KeyDerivation(context.Context, *QueryKeyDerivati
 }
 func (UnimplementedQueryServer) KeyDerivations(context.Context, *QueryKeyDerivationsRequest) (*QueryKeyDerivationsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method KeyDerivations not implemented")
+}
+func (UnimplementedQueryServer) ZkTicketAuth(context.Context, *QueryZkTicketAuthRequest) (*QueryZkTicketAuthResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ZkTicketAuth not implemented")
 }
 func (UnimplementedQueryServer) NodeInfo(context.Context, *QueryNodeInfoRequest) (*QueryNodeInfoResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method NodeInfo not implemented")
@@ -386,6 +408,24 @@ func _Query_KeyDerivations_Handler(srv interface{}, ctx context.Context, dec fun
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Query_ZkTicketAuth_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(QueryZkTicketAuthRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(QueryServer).ZkTicketAuth(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Query_ZkTicketAuth_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(QueryServer).ZkTicketAuth(ctx, req.(*QueryZkTicketAuthRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Query_NodeInfo_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(QueryNodeInfoRequest)
 	if err := dec(in); err != nil {
@@ -474,6 +514,10 @@ var Query_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "KeyDerivations",
 			Handler:    _Query_KeyDerivations_Handler,
+		},
+		{
+			MethodName: "ZkTicketAuth",
+			Handler:    _Query_ZkTicketAuth_Handler,
 		},
 		{
 			MethodName: "NodeInfo",

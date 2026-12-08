@@ -1,0 +1,31 @@
+syntax = "proto3";
+package vera.orbis;
+
+option go_package = "github.com/sourcenetwork/vera/x/orbis/types";
+
+// ZkTicketAuth is the owner-authorized, mutable side-record that enables ZK
+// ticket authorization (see docs/zk-ticket-authorization.md in orbis-rs) for
+// one existing KeyDerivation or Document. Stored separately from that
+// object's own content-addressed fields: KeyDerivation/Document are
+// write-once, but this record is explicitly mutable (bumped `revision` on
+// every owner-authorized change, retired by deletion).
+message ZkTicketAuth {
+  // Id of the KeyDerivation or Document this record targets.
+  string object_id = 1;
+  // Bumped on every owner-authorized change to this record. Compared
+  // against each write's expected_revision for a compare-and-swap update;
+  // absent (no stored record) is revision 0.
+  uint64 revision = 2;
+  // C = H(protocol_domain, account_scope, K), hex-encoded. Public -- a
+  // commitment to the owner's secret K, never K itself.
+  string owner_secret_commitment = 3;
+  // Identifies the approved ZK proof suite (e.g. "groth16-bls12-381-v1").
+  string suite_id = 4;
+  // Identifies the approved circuit construction within suite_id.
+  uint64 circuit_version = 5;
+  // The verifying key, hex-encoded, in the backend's own canonical form.
+  string verifying_key = 6;
+  // Content-addressed digest (hex) of this configuration's proving
+  // artifacts, held in artifact storage elsewhere. Empty means absent.
+  string proving_artifacts_digest = 7;
+}
