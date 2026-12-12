@@ -115,6 +115,21 @@ func (k *Keeper) KeyDerivation(ctx context.Context, req *types.QueryKeyDerivatio
 	return &types.QueryKeyDerivationResponse{KeyDerivation: keyDerivation}, nil
 }
 
+// ZkTicketAuth returns an unset ZkTicketAuth field (not an error) when
+// req.ObjectId has no installed side-record -- unlike KeyDerivation/
+// Document above, absence is the default, expected state for most
+// objects, not a caller mistake.
+func (k *Keeper) ZkTicketAuth(ctx context.Context, req *types.QueryZkTicketAuthRequest) (*types.QueryZkTicketAuthResponse, error) {
+	if req == nil {
+		return nil, status.Error(codes.InvalidArgument, "invalid request")
+	}
+	if req.ObjectId == "" {
+		return nil, status.Error(codes.InvalidArgument, "object_id is required")
+	}
+
+	return &types.QueryZkTicketAuthResponse{ZkTicketAuth: k.GetZkTicketAuth(ctx, req.ObjectId)}, nil
+}
+
 func (k *Keeper) NodeInfo(ctx context.Context, req *types.QueryNodeInfoRequest) (*types.QueryNodeInfoResponse, error) {
 	if req == nil || req.NodeKey == "" {
 		return nil, status.Error(codes.InvalidArgument, "node_key is required")

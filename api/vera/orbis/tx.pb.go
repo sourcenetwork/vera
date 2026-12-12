@@ -2295,6 +2295,264 @@ func (x *MsgStoreKeyDerivationResponse) GetKeyDerivationId() string {
 	return ""
 }
 
+// MsgSetZkTicketAuth installs or updates the ZkTicketAuth side-record for an
+// existing KeyDerivation or Document, authorized by comparing creator
+// (resolved to a DID) against that object's own stored creator_did.
+type MsgSetZkTicketAuth struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Creator  string                 `protobuf:"bytes,1,opt,name=creator,proto3" json:"creator,omitempty"`
+	ObjectId string                 `protobuf:"bytes,2,opt,name=object_id,json=objectId,proto3" json:"object_id,omitempty"`
+	// The revision the creator believes is current (0 to install for the
+	// first time). Rejected if it doesn't match the chain's own revision for
+	// this object_id -- a compare-and-swap precondition, not client state.
+	ExpectedRevision       uint64 `protobuf:"varint,3,opt,name=expected_revision,json=expectedRevision,proto3" json:"expected_revision,omitempty"`
+	OwnerSecretCommitment  string `protobuf:"bytes,4,opt,name=owner_secret_commitment,json=ownerSecretCommitment,proto3" json:"owner_secret_commitment,omitempty"`
+	SuiteId                string `protobuf:"bytes,5,opt,name=suite_id,json=suiteId,proto3" json:"suite_id,omitempty"`
+	CircuitVersion         uint64 `protobuf:"varint,6,opt,name=circuit_version,json=circuitVersion,proto3" json:"circuit_version,omitempty"`
+	VerifyingKey           string `protobuf:"bytes,7,opt,name=verifying_key,json=verifyingKey,proto3" json:"verifying_key,omitempty"`
+	ProvingArtifactsDigest string `protobuf:"bytes,8,opt,name=proving_artifacts_digest,json=provingArtifactsDigest,proto3" json:"proving_artifacts_digest,omitempty"`
+	// See ZkTicketAuth.require_acp in zk_ticket_auth.proto.
+	RequireAcp    bool `protobuf:"varint,9,opt,name=require_acp,json=requireAcp,proto3" json:"require_acp,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MsgSetZkTicketAuth) Reset() {
+	*x = MsgSetZkTicketAuth{}
+	mi := &file_vera_orbis_tx_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MsgSetZkTicketAuth) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MsgSetZkTicketAuth) ProtoMessage() {}
+
+func (x *MsgSetZkTicketAuth) ProtoReflect() protoreflect.Message {
+	mi := &file_vera_orbis_tx_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MsgSetZkTicketAuth.ProtoReflect.Descriptor instead.
+func (*MsgSetZkTicketAuth) Descriptor() ([]byte, []int) {
+	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *MsgSetZkTicketAuth) GetCreator() string {
+	if x != nil {
+		return x.Creator
+	}
+	return ""
+}
+
+func (x *MsgSetZkTicketAuth) GetObjectId() string {
+	if x != nil {
+		return x.ObjectId
+	}
+	return ""
+}
+
+func (x *MsgSetZkTicketAuth) GetExpectedRevision() uint64 {
+	if x != nil {
+		return x.ExpectedRevision
+	}
+	return 0
+}
+
+func (x *MsgSetZkTicketAuth) GetOwnerSecretCommitment() string {
+	if x != nil {
+		return x.OwnerSecretCommitment
+	}
+	return ""
+}
+
+func (x *MsgSetZkTicketAuth) GetSuiteId() string {
+	if x != nil {
+		return x.SuiteId
+	}
+	return ""
+}
+
+func (x *MsgSetZkTicketAuth) GetCircuitVersion() uint64 {
+	if x != nil {
+		return x.CircuitVersion
+	}
+	return 0
+}
+
+func (x *MsgSetZkTicketAuth) GetVerifyingKey() string {
+	if x != nil {
+		return x.VerifyingKey
+	}
+	return ""
+}
+
+func (x *MsgSetZkTicketAuth) GetProvingArtifactsDigest() string {
+	if x != nil {
+		return x.ProvingArtifactsDigest
+	}
+	return ""
+}
+
+func (x *MsgSetZkTicketAuth) GetRequireAcp() bool {
+	if x != nil {
+		return x.RequireAcp
+	}
+	return false
+}
+
+type MsgSetZkTicketAuthResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The new revision after this update (expected_revision + 1).
+	Revision      uint64 `protobuf:"varint,1,opt,name=revision,proto3" json:"revision,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MsgSetZkTicketAuthResponse) Reset() {
+	*x = MsgSetZkTicketAuthResponse{}
+	mi := &file_vera_orbis_tx_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MsgSetZkTicketAuthResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MsgSetZkTicketAuthResponse) ProtoMessage() {}
+
+func (x *MsgSetZkTicketAuthResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_vera_orbis_tx_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MsgSetZkTicketAuthResponse.ProtoReflect.Descriptor instead.
+func (*MsgSetZkTicketAuthResponse) Descriptor() ([]byte, []int) {
+	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *MsgSetZkTicketAuthResponse) GetRevision() uint64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+// MsgRetireZkTicketAuth deletes the ZkTicketAuth side-record for an existing
+// KeyDerivation or Document, authorized the same way as MsgSetZkTicketAuth.
+type MsgRetireZkTicketAuth struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Creator          string                 `protobuf:"bytes,1,opt,name=creator,proto3" json:"creator,omitempty"`
+	ObjectId         string                 `protobuf:"bytes,2,opt,name=object_id,json=objectId,proto3" json:"object_id,omitempty"`
+	ExpectedRevision uint64                 `protobuf:"varint,3,opt,name=expected_revision,json=expectedRevision,proto3" json:"expected_revision,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *MsgRetireZkTicketAuth) Reset() {
+	*x = MsgRetireZkTicketAuth{}
+	mi := &file_vera_orbis_tx_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MsgRetireZkTicketAuth) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MsgRetireZkTicketAuth) ProtoMessage() {}
+
+func (x *MsgRetireZkTicketAuth) ProtoReflect() protoreflect.Message {
+	mi := &file_vera_orbis_tx_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MsgRetireZkTicketAuth.ProtoReflect.Descriptor instead.
+func (*MsgRetireZkTicketAuth) Descriptor() ([]byte, []int) {
+	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *MsgRetireZkTicketAuth) GetCreator() string {
+	if x != nil {
+		return x.Creator
+	}
+	return ""
+}
+
+func (x *MsgRetireZkTicketAuth) GetObjectId() string {
+	if x != nil {
+		return x.ObjectId
+	}
+	return ""
+}
+
+func (x *MsgRetireZkTicketAuth) GetExpectedRevision() uint64 {
+	if x != nil {
+		return x.ExpectedRevision
+	}
+	return 0
+}
+
+type MsgRetireZkTicketAuthResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MsgRetireZkTicketAuthResponse) Reset() {
+	*x = MsgRetireZkTicketAuthResponse{}
+	mi := &file_vera_orbis_tx_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MsgRetireZkTicketAuthResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MsgRetireZkTicketAuthResponse) ProtoMessage() {}
+
+func (x *MsgRetireZkTicketAuthResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_vera_orbis_tx_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MsgRetireZkTicketAuthResponse.ProtoReflect.Descriptor instead.
+func (*MsgRetireZkTicketAuthResponse) Descriptor() ([]byte, []int) {
+	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{40}
+}
+
 type MsgCreateNodeInfo struct {
 	state                protoimpl.MessageState `protogen:"open.v1"`
 	Creator              string                 `protobuf:"bytes,1,opt,name=creator,proto3" json:"creator,omitempty"`
@@ -2308,7 +2566,7 @@ type MsgCreateNodeInfo struct {
 
 func (x *MsgCreateNodeInfo) Reset() {
 	*x = MsgCreateNodeInfo{}
-	mi := &file_vera_orbis_tx_proto_msgTypes[37]
+	mi := &file_vera_orbis_tx_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2320,7 +2578,7 @@ func (x *MsgCreateNodeInfo) String() string {
 func (*MsgCreateNodeInfo) ProtoMessage() {}
 
 func (x *MsgCreateNodeInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_vera_orbis_tx_proto_msgTypes[37]
+	mi := &file_vera_orbis_tx_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2333,7 +2591,7 @@ func (x *MsgCreateNodeInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MsgCreateNodeInfo.ProtoReflect.Descriptor instead.
 func (*MsgCreateNodeInfo) Descriptor() ([]byte, []int) {
-	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{37}
+	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *MsgCreateNodeInfo) GetCreator() string {
@@ -2379,7 +2637,7 @@ type MsgCreateNodeInfoResponse struct {
 
 func (x *MsgCreateNodeInfoResponse) Reset() {
 	*x = MsgCreateNodeInfoResponse{}
-	mi := &file_vera_orbis_tx_proto_msgTypes[38]
+	mi := &file_vera_orbis_tx_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2391,7 +2649,7 @@ func (x *MsgCreateNodeInfoResponse) String() string {
 func (*MsgCreateNodeInfoResponse) ProtoMessage() {}
 
 func (x *MsgCreateNodeInfoResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_vera_orbis_tx_proto_msgTypes[38]
+	mi := &file_vera_orbis_tx_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2404,7 +2662,7 @@ func (x *MsgCreateNodeInfoResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MsgCreateNodeInfoResponse.ProtoReflect.Descriptor instead.
 func (*MsgCreateNodeInfoResponse) Descriptor() ([]byte, []int) {
-	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{38}
+	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{42}
 }
 
 type MsgUpdateNodePeerId struct {
@@ -2418,7 +2676,7 @@ type MsgUpdateNodePeerId struct {
 
 func (x *MsgUpdateNodePeerId) Reset() {
 	*x = MsgUpdateNodePeerId{}
-	mi := &file_vera_orbis_tx_proto_msgTypes[39]
+	mi := &file_vera_orbis_tx_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2430,7 +2688,7 @@ func (x *MsgUpdateNodePeerId) String() string {
 func (*MsgUpdateNodePeerId) ProtoMessage() {}
 
 func (x *MsgUpdateNodePeerId) ProtoReflect() protoreflect.Message {
-	mi := &file_vera_orbis_tx_proto_msgTypes[39]
+	mi := &file_vera_orbis_tx_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2443,7 +2701,7 @@ func (x *MsgUpdateNodePeerId) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MsgUpdateNodePeerId.ProtoReflect.Descriptor instead.
 func (*MsgUpdateNodePeerId) Descriptor() ([]byte, []int) {
-	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{39}
+	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *MsgUpdateNodePeerId) GetCreator() string {
@@ -2475,7 +2733,7 @@ type MsgUpdateNodePeerIdResponse struct {
 
 func (x *MsgUpdateNodePeerIdResponse) Reset() {
 	*x = MsgUpdateNodePeerIdResponse{}
-	mi := &file_vera_orbis_tx_proto_msgTypes[40]
+	mi := &file_vera_orbis_tx_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2487,7 +2745,7 @@ func (x *MsgUpdateNodePeerIdResponse) String() string {
 func (*MsgUpdateNodePeerIdResponse) ProtoMessage() {}
 
 func (x *MsgUpdateNodePeerIdResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_vera_orbis_tx_proto_msgTypes[40]
+	mi := &file_vera_orbis_tx_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2500,7 +2758,7 @@ func (x *MsgUpdateNodePeerIdResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MsgUpdateNodePeerIdResponse.ProtoReflect.Descriptor instead.
 func (*MsgUpdateNodePeerIdResponse) Descriptor() ([]byte, []int) {
-	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{40}
+	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{44}
 }
 
 type MsgTransferNodeController struct {
@@ -2514,7 +2772,7 @@ type MsgTransferNodeController struct {
 
 func (x *MsgTransferNodeController) Reset() {
 	*x = MsgTransferNodeController{}
-	mi := &file_vera_orbis_tx_proto_msgTypes[41]
+	mi := &file_vera_orbis_tx_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2526,7 +2784,7 @@ func (x *MsgTransferNodeController) String() string {
 func (*MsgTransferNodeController) ProtoMessage() {}
 
 func (x *MsgTransferNodeController) ProtoReflect() protoreflect.Message {
-	mi := &file_vera_orbis_tx_proto_msgTypes[41]
+	mi := &file_vera_orbis_tx_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2539,7 +2797,7 @@ func (x *MsgTransferNodeController) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MsgTransferNodeController.ProtoReflect.Descriptor instead.
 func (*MsgTransferNodeController) Descriptor() ([]byte, []int) {
-	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{41}
+	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *MsgTransferNodeController) GetCreator() string {
@@ -2571,7 +2829,7 @@ type MsgTransferNodeControllerResponse struct {
 
 func (x *MsgTransferNodeControllerResponse) Reset() {
 	*x = MsgTransferNodeControllerResponse{}
-	mi := &file_vera_orbis_tx_proto_msgTypes[42]
+	mi := &file_vera_orbis_tx_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2583,7 +2841,7 @@ func (x *MsgTransferNodeControllerResponse) String() string {
 func (*MsgTransferNodeControllerResponse) ProtoMessage() {}
 
 func (x *MsgTransferNodeControllerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_vera_orbis_tx_proto_msgTypes[42]
+	mi := &file_vera_orbis_tx_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2596,7 +2854,7 @@ func (x *MsgTransferNodeControllerResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use MsgTransferNodeControllerResponse.ProtoReflect.Descriptor instead.
 func (*MsgTransferNodeControllerResponse) Descriptor() ([]byte, []int) {
-	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{42}
+	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{46}
 }
 
 type MsgAddNodeToWhitelist struct {
@@ -2614,7 +2872,7 @@ type MsgAddNodeToWhitelist struct {
 
 func (x *MsgAddNodeToWhitelist) Reset() {
 	*x = MsgAddNodeToWhitelist{}
-	mi := &file_vera_orbis_tx_proto_msgTypes[43]
+	mi := &file_vera_orbis_tx_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2626,7 +2884,7 @@ func (x *MsgAddNodeToWhitelist) String() string {
 func (*MsgAddNodeToWhitelist) ProtoMessage() {}
 
 func (x *MsgAddNodeToWhitelist) ProtoReflect() protoreflect.Message {
-	mi := &file_vera_orbis_tx_proto_msgTypes[43]
+	mi := &file_vera_orbis_tx_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2639,7 +2897,7 @@ func (x *MsgAddNodeToWhitelist) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MsgAddNodeToWhitelist.ProtoReflect.Descriptor instead.
 func (*MsgAddNodeToWhitelist) Descriptor() ([]byte, []int) {
-	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{43}
+	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *MsgAddNodeToWhitelist) GetCreator() string {
@@ -2705,7 +2963,7 @@ type MsgAddNodeToWhitelistResponse struct {
 
 func (x *MsgAddNodeToWhitelistResponse) Reset() {
 	*x = MsgAddNodeToWhitelistResponse{}
-	mi := &file_vera_orbis_tx_proto_msgTypes[44]
+	mi := &file_vera_orbis_tx_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2717,7 +2975,7 @@ func (x *MsgAddNodeToWhitelistResponse) String() string {
 func (*MsgAddNodeToWhitelistResponse) ProtoMessage() {}
 
 func (x *MsgAddNodeToWhitelistResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_vera_orbis_tx_proto_msgTypes[44]
+	mi := &file_vera_orbis_tx_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2730,7 +2988,7 @@ func (x *MsgAddNodeToWhitelistResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MsgAddNodeToWhitelistResponse.ProtoReflect.Descriptor instead.
 func (*MsgAddNodeToWhitelistResponse) Descriptor() ([]byte, []int) {
-	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{44}
+	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{48}
 }
 
 type MsgRemoveNodeFromWhitelist struct {
@@ -2748,7 +3006,7 @@ type MsgRemoveNodeFromWhitelist struct {
 
 func (x *MsgRemoveNodeFromWhitelist) Reset() {
 	*x = MsgRemoveNodeFromWhitelist{}
-	mi := &file_vera_orbis_tx_proto_msgTypes[45]
+	mi := &file_vera_orbis_tx_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2760,7 +3018,7 @@ func (x *MsgRemoveNodeFromWhitelist) String() string {
 func (*MsgRemoveNodeFromWhitelist) ProtoMessage() {}
 
 func (x *MsgRemoveNodeFromWhitelist) ProtoReflect() protoreflect.Message {
-	mi := &file_vera_orbis_tx_proto_msgTypes[45]
+	mi := &file_vera_orbis_tx_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2773,7 +3031,7 @@ func (x *MsgRemoveNodeFromWhitelist) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MsgRemoveNodeFromWhitelist.ProtoReflect.Descriptor instead.
 func (*MsgRemoveNodeFromWhitelist) Descriptor() ([]byte, []int) {
-	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{45}
+	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *MsgRemoveNodeFromWhitelist) GetCreator() string {
@@ -2839,7 +3097,7 @@ type MsgRemoveNodeFromWhitelistResponse struct {
 
 func (x *MsgRemoveNodeFromWhitelistResponse) Reset() {
 	*x = MsgRemoveNodeFromWhitelistResponse{}
-	mi := &file_vera_orbis_tx_proto_msgTypes[46]
+	mi := &file_vera_orbis_tx_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2851,7 +3109,7 @@ func (x *MsgRemoveNodeFromWhitelistResponse) String() string {
 func (*MsgRemoveNodeFromWhitelistResponse) ProtoMessage() {}
 
 func (x *MsgRemoveNodeFromWhitelistResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_vera_orbis_tx_proto_msgTypes[46]
+	mi := &file_vera_orbis_tx_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2864,7 +3122,7 @@ func (x *MsgRemoveNodeFromWhitelistResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use MsgRemoveNodeFromWhitelistResponse.ProtoReflect.Descriptor instead.
 func (*MsgRemoveNodeFromWhitelistResponse) Descriptor() ([]byte, []int) {
-	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{46}
+	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{50}
 }
 
 // MsgDrainNodeKey is signed by a node's controller key. It sweeps the full
@@ -2880,7 +3138,7 @@ type MsgDrainNodeKey struct {
 
 func (x *MsgDrainNodeKey) Reset() {
 	*x = MsgDrainNodeKey{}
-	mi := &file_vera_orbis_tx_proto_msgTypes[47]
+	mi := &file_vera_orbis_tx_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2892,7 +3150,7 @@ func (x *MsgDrainNodeKey) String() string {
 func (*MsgDrainNodeKey) ProtoMessage() {}
 
 func (x *MsgDrainNodeKey) ProtoReflect() protoreflect.Message {
-	mi := &file_vera_orbis_tx_proto_msgTypes[47]
+	mi := &file_vera_orbis_tx_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2905,7 +3163,7 @@ func (x *MsgDrainNodeKey) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MsgDrainNodeKey.ProtoReflect.Descriptor instead.
 func (*MsgDrainNodeKey) Descriptor() ([]byte, []int) {
-	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{47}
+	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *MsgDrainNodeKey) GetCreator() string {
@@ -2931,7 +3189,7 @@ type MsgDrainNodeKeyResponse struct {
 
 func (x *MsgDrainNodeKeyResponse) Reset() {
 	*x = MsgDrainNodeKeyResponse{}
-	mi := &file_vera_orbis_tx_proto_msgTypes[48]
+	mi := &file_vera_orbis_tx_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2943,7 +3201,7 @@ func (x *MsgDrainNodeKeyResponse) String() string {
 func (*MsgDrainNodeKeyResponse) ProtoMessage() {}
 
 func (x *MsgDrainNodeKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_vera_orbis_tx_proto_msgTypes[48]
+	mi := &file_vera_orbis_tx_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2956,7 +3214,7 @@ func (x *MsgDrainNodeKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MsgDrainNodeKeyResponse.ProtoReflect.Descriptor instead.
 func (*MsgDrainNodeKeyResponse) Descriptor() ([]byte, []int) {
-	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{48}
+	return file_vera_orbis_tx_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *MsgDrainNodeKeyResponse) GetAmount() []*v1beta1.Coin {
@@ -3140,7 +3398,25 @@ const file_vera_orbis_tx_proto_rawDesc = "" +
 	"permission\x18\x06 \x01(\tR\n" +
 	"permission:\f\x82\xe7\xb0*\acreator\"K\n" +
 	"\x1dMsgStoreKeyDerivationResponse\x12*\n" +
-	"\x11key_derivation_id\x18\x01 \x01(\tR\x0fkeyDerivationId\"\xe3\x01\n" +
+	"\x11key_derivation_id\x18\x01 \x01(\tR\x0fkeyDerivationId\"\x82\x03\n" +
+	"\x12MsgSetZkTicketAuth\x12\x18\n" +
+	"\acreator\x18\x01 \x01(\tR\acreator\x12\x1b\n" +
+	"\tobject_id\x18\x02 \x01(\tR\bobjectId\x12+\n" +
+	"\x11expected_revision\x18\x03 \x01(\x04R\x10expectedRevision\x126\n" +
+	"\x17owner_secret_commitment\x18\x04 \x01(\tR\x15ownerSecretCommitment\x12\x19\n" +
+	"\bsuite_id\x18\x05 \x01(\tR\asuiteId\x12'\n" +
+	"\x0fcircuit_version\x18\x06 \x01(\x04R\x0ecircuitVersion\x12#\n" +
+	"\rverifying_key\x18\a \x01(\tR\fverifyingKey\x128\n" +
+	"\x18proving_artifacts_digest\x18\b \x01(\tR\x16provingArtifactsDigest\x12\x1f\n" +
+	"\vrequire_acp\x18\t \x01(\bR\n" +
+	"requireAcp:\f\x82\xe7\xb0*\acreator\"8\n" +
+	"\x1aMsgSetZkTicketAuthResponse\x12\x1a\n" +
+	"\brevision\x18\x01 \x01(\x04R\brevision\"\x89\x01\n" +
+	"\x15MsgRetireZkTicketAuth\x12\x18\n" +
+	"\acreator\x18\x01 \x01(\tR\acreator\x12\x1b\n" +
+	"\tobject_id\x18\x02 \x01(\tR\bobjectId\x12+\n" +
+	"\x11expected_revision\x18\x03 \x01(\x04R\x10expectedRevision:\f\x82\xe7\xb0*\acreator\"\x1f\n" +
+	"\x1dMsgRetireZkTicketAuthResponse\"\xe3\x01\n" +
 	"\x11MsgCreateNodeInfo\x12\x18\n" +
 	"\acreator\x18\x01 \x01(\tR\acreator\x12\x17\n" +
 	"\apeer_id\x18\x02 \x01(\tR\x06peerId\x12%\n" +
@@ -3181,7 +3457,7 @@ const file_vera_orbis_tx_proto_rawDesc = "" +
 	"\vUNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15CONFIRMATION_RECORDED\x10\x01\x12\x12\n" +
 	"\x0eRING_FINALIZED\x10\x02\x12\x14\n" +
-	"\x10CONFLICT_DELETED\x10\x032\x93\x13\n" +
+	"\x10CONFLICT_DELETED\x10\x032\xd2\x14\n" +
 	"\x03Msg\x12P\n" +
 	"\fUpdateParams\x12\x1b.vera.orbis.MsgUpdateParams\x1a#.vera.orbis.MsgUpdateParamsResponse\x12J\n" +
 	"\n" +
@@ -3200,7 +3476,9 @@ const file_vera_orbis_tx_proto_rawDesc = "" +
 	"'FinalizeRingReshareByThresholdSignature\x126.vera.orbis.MsgFinalizeRingReshareByThresholdSignature\x1a>.vera.orbis.MsgFinalizeRingReshareByThresholdSignatureResponse\x12P\n" +
 	"\fSubmitReport\x12\x1b.vera.orbis.MsgSubmitReport\x1a#.vera.orbis.MsgSubmitReportResponse\x12S\n" +
 	"\rStoreDocument\x12\x1c.vera.orbis.MsgStoreDocument\x1a$.vera.orbis.MsgStoreDocumentResponse\x12b\n" +
-	"\x12StoreKeyDerivation\x12!.vera.orbis.MsgStoreKeyDerivation\x1a).vera.orbis.MsgStoreKeyDerivationResponse\x12V\n" +
+	"\x12StoreKeyDerivation\x12!.vera.orbis.MsgStoreKeyDerivation\x1a).vera.orbis.MsgStoreKeyDerivationResponse\x12Y\n" +
+	"\x0fSetZkTicketAuth\x12\x1e.vera.orbis.MsgSetZkTicketAuth\x1a&.vera.orbis.MsgSetZkTicketAuthResponse\x12b\n" +
+	"\x12RetireZkTicketAuth\x12!.vera.orbis.MsgRetireZkTicketAuth\x1a).vera.orbis.MsgRetireZkTicketAuthResponse\x12V\n" +
 	"\x0eCreateNodeInfo\x12\x1d.vera.orbis.MsgCreateNodeInfo\x1a%.vera.orbis.MsgCreateNodeInfoResponse\x12\\\n" +
 	"\x10UpdateNodePeerId\x12\x1f.vera.orbis.MsgUpdateNodePeerId\x1a'.vera.orbis.MsgUpdateNodePeerIdResponse\x12n\n" +
 	"\x16TransferNodeController\x12%.vera.orbis.MsgTransferNodeController\x1a-.vera.orbis.MsgTransferNodeControllerResponse\x12b\n" +
@@ -3224,7 +3502,7 @@ func file_vera_orbis_tx_proto_rawDescGZIP() []byte {
 }
 
 var file_vera_orbis_tx_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_vera_orbis_tx_proto_msgTypes = make([]protoimpl.MessageInfo, 49)
+var file_vera_orbis_tx_proto_msgTypes = make([]protoimpl.MessageInfo, 53)
 var file_vera_orbis_tx_proto_goTypes = []any{
 	(FinalizeRingOutcome)(0),                                   // 0: vera.orbis.FinalizeRingOutcome
 	(*MsgUpdateParams)(nil),                                    // 1: vera.orbis.MsgUpdateParams
@@ -3264,29 +3542,33 @@ var file_vera_orbis_tx_proto_goTypes = []any{
 	(*MsgStoreDocumentResponse)(nil),                           // 35: vera.orbis.MsgStoreDocumentResponse
 	(*MsgStoreKeyDerivation)(nil),                              // 36: vera.orbis.MsgStoreKeyDerivation
 	(*MsgStoreKeyDerivationResponse)(nil),                      // 37: vera.orbis.MsgStoreKeyDerivationResponse
-	(*MsgCreateNodeInfo)(nil),                                  // 38: vera.orbis.MsgCreateNodeInfo
-	(*MsgCreateNodeInfoResponse)(nil),                          // 39: vera.orbis.MsgCreateNodeInfoResponse
-	(*MsgUpdateNodePeerId)(nil),                                // 40: vera.orbis.MsgUpdateNodePeerId
-	(*MsgUpdateNodePeerIdResponse)(nil),                        // 41: vera.orbis.MsgUpdateNodePeerIdResponse
-	(*MsgTransferNodeController)(nil),                          // 42: vera.orbis.MsgTransferNodeController
-	(*MsgTransferNodeControllerResponse)(nil),                  // 43: vera.orbis.MsgTransferNodeControllerResponse
-	(*MsgAddNodeToWhitelist)(nil),                              // 44: vera.orbis.MsgAddNodeToWhitelist
-	(*MsgAddNodeToWhitelistResponse)(nil),                      // 45: vera.orbis.MsgAddNodeToWhitelistResponse
-	(*MsgRemoveNodeFromWhitelist)(nil),                         // 46: vera.orbis.MsgRemoveNodeFromWhitelist
-	(*MsgRemoveNodeFromWhitelistResponse)(nil),                 // 47: vera.orbis.MsgRemoveNodeFromWhitelistResponse
-	(*MsgDrainNodeKey)(nil),                                    // 48: vera.orbis.MsgDrainNodeKey
-	(*MsgDrainNodeKeyResponse)(nil),                            // 49: vera.orbis.MsgDrainNodeKeyResponse
-	(*Params)(nil),                                             // 50: vera.orbis.Params
-	(*ReportingConfig)(nil),                                    // 51: vera.orbis.ReportingConfig
-	(*v1beta1.Coin)(nil),                                       // 52: cosmos.base.v1beta1.Coin
+	(*MsgSetZkTicketAuth)(nil),                                 // 38: vera.orbis.MsgSetZkTicketAuth
+	(*MsgSetZkTicketAuthResponse)(nil),                         // 39: vera.orbis.MsgSetZkTicketAuthResponse
+	(*MsgRetireZkTicketAuth)(nil),                              // 40: vera.orbis.MsgRetireZkTicketAuth
+	(*MsgRetireZkTicketAuthResponse)(nil),                      // 41: vera.orbis.MsgRetireZkTicketAuthResponse
+	(*MsgCreateNodeInfo)(nil),                                  // 42: vera.orbis.MsgCreateNodeInfo
+	(*MsgCreateNodeInfoResponse)(nil),                          // 43: vera.orbis.MsgCreateNodeInfoResponse
+	(*MsgUpdateNodePeerId)(nil),                                // 44: vera.orbis.MsgUpdateNodePeerId
+	(*MsgUpdateNodePeerIdResponse)(nil),                        // 45: vera.orbis.MsgUpdateNodePeerIdResponse
+	(*MsgTransferNodeController)(nil),                          // 46: vera.orbis.MsgTransferNodeController
+	(*MsgTransferNodeControllerResponse)(nil),                  // 47: vera.orbis.MsgTransferNodeControllerResponse
+	(*MsgAddNodeToWhitelist)(nil),                              // 48: vera.orbis.MsgAddNodeToWhitelist
+	(*MsgAddNodeToWhitelistResponse)(nil),                      // 49: vera.orbis.MsgAddNodeToWhitelistResponse
+	(*MsgRemoveNodeFromWhitelist)(nil),                         // 50: vera.orbis.MsgRemoveNodeFromWhitelist
+	(*MsgRemoveNodeFromWhitelistResponse)(nil),                 // 51: vera.orbis.MsgRemoveNodeFromWhitelistResponse
+	(*MsgDrainNodeKey)(nil),                                    // 52: vera.orbis.MsgDrainNodeKey
+	(*MsgDrainNodeKeyResponse)(nil),                            // 53: vera.orbis.MsgDrainNodeKeyResponse
+	(*Params)(nil),                                             // 54: vera.orbis.Params
+	(*ReportingConfig)(nil),                                    // 55: vera.orbis.ReportingConfig
+	(*v1beta1.Coin)(nil),                                       // 56: cosmos.base.v1beta1.Coin
 }
 var file_vera_orbis_tx_proto_depIdxs = []int32{
-	50, // 0: vera.orbis.MsgUpdateParams.params:type_name -> vera.orbis.Params
-	51, // 1: vera.orbis.MsgCreateRing.reporting:type_name -> vera.orbis.ReportingConfig
+	54, // 0: vera.orbis.MsgUpdateParams.params:type_name -> vera.orbis.Params
+	55, // 1: vera.orbis.MsgCreateRing.reporting:type_name -> vera.orbis.ReportingConfig
 	0,  // 2: vera.orbis.MsgFinalizeRingResponse.outcome:type_name -> vera.orbis.FinalizeRingOutcome
-	51, // 3: vera.orbis.MsgSetRingReportingByAcp.reporting:type_name -> vera.orbis.ReportingConfig
+	55, // 3: vera.orbis.MsgSetRingReportingByAcp.reporting:type_name -> vera.orbis.ReportingConfig
 	31, // 4: vera.orbis.MsgSubmitReport.report:type_name -> vera.orbis.ReportEnvelope
-	52, // 5: vera.orbis.MsgDrainNodeKeyResponse.amount:type_name -> cosmos.base.v1beta1.Coin
+	56, // 5: vera.orbis.MsgDrainNodeKeyResponse.amount:type_name -> cosmos.base.v1beta1.Coin
 	1,  // 6: vera.orbis.Msg.UpdateParams:input_type -> vera.orbis.MsgUpdateParams
 	3,  // 7: vera.orbis.Msg.CreateRing:input_type -> vera.orbis.MsgCreateRing
 	5,  // 8: vera.orbis.Msg.FinalizeRing:input_type -> vera.orbis.MsgFinalizeRing
@@ -3304,37 +3586,41 @@ var file_vera_orbis_tx_proto_depIdxs = []int32{
 	29, // 20: vera.orbis.Msg.SubmitReport:input_type -> vera.orbis.MsgSubmitReport
 	34, // 21: vera.orbis.Msg.StoreDocument:input_type -> vera.orbis.MsgStoreDocument
 	36, // 22: vera.orbis.Msg.StoreKeyDerivation:input_type -> vera.orbis.MsgStoreKeyDerivation
-	38, // 23: vera.orbis.Msg.CreateNodeInfo:input_type -> vera.orbis.MsgCreateNodeInfo
-	40, // 24: vera.orbis.Msg.UpdateNodePeerId:input_type -> vera.orbis.MsgUpdateNodePeerId
-	42, // 25: vera.orbis.Msg.TransferNodeController:input_type -> vera.orbis.MsgTransferNodeController
-	44, // 26: vera.orbis.Msg.AddNodeToWhitelist:input_type -> vera.orbis.MsgAddNodeToWhitelist
-	46, // 27: vera.orbis.Msg.RemoveNodeFromWhitelist:input_type -> vera.orbis.MsgRemoveNodeFromWhitelist
-	48, // 28: vera.orbis.Msg.DrainNodeKey:input_type -> vera.orbis.MsgDrainNodeKey
-	2,  // 29: vera.orbis.Msg.UpdateParams:output_type -> vera.orbis.MsgUpdateParamsResponse
-	4,  // 30: vera.orbis.Msg.CreateRing:output_type -> vera.orbis.MsgCreateRingResponse
-	6,  // 31: vera.orbis.Msg.FinalizeRing:output_type -> vera.orbis.MsgFinalizeRingResponse
-	8,  // 32: vera.orbis.Msg.CancelPendingRing:output_type -> vera.orbis.MsgCancelPendingRingResponse
-	10, // 33: vera.orbis.Msg.StartRingReshareByAcp:output_type -> vera.orbis.MsgStartRingReshareByAcpResponse
-	14, // 34: vera.orbis.Msg.SetRingPssIntervalByAcp:output_type -> vera.orbis.MsgSetRingPssIntervalByAcpResponse
-	16, // 35: vera.orbis.Msg.SetRingPreShareEndpointsByAcp:output_type -> vera.orbis.MsgSetRingPreShareEndpointsByAcpResponse
-	18, // 36: vera.orbis.Msg.ScheduleRingUpgradeByAcp:output_type -> vera.orbis.MsgScheduleRingUpgradeByAcpResponse
-	20, // 37: vera.orbis.Msg.CancelRingUpgradeByAcp:output_type -> vera.orbis.MsgCancelRingUpgradeByAcpResponse
-	12, // 38: vera.orbis.Msg.CancelRingReshareByAcp:output_type -> vera.orbis.MsgCancelRingReshareByAcpResponse
-	22, // 39: vera.orbis.Msg.SetRingReportingByAcp:output_type -> vera.orbis.MsgSetRingReportingByAcpResponse
-	24, // 40: vera.orbis.Msg.AddRingTrustedAuthRelayByAcp:output_type -> vera.orbis.MsgAddRingTrustedAuthRelayByAcpResponse
-	26, // 41: vera.orbis.Msg.RemoveRingTrustedAuthRelayByAcp:output_type -> vera.orbis.MsgRemoveRingTrustedAuthRelayByAcpResponse
-	28, // 42: vera.orbis.Msg.FinalizeRingReshareByThresholdSignature:output_type -> vera.orbis.MsgFinalizeRingReshareByThresholdSignatureResponse
-	30, // 43: vera.orbis.Msg.SubmitReport:output_type -> vera.orbis.MsgSubmitReportResponse
-	35, // 44: vera.orbis.Msg.StoreDocument:output_type -> vera.orbis.MsgStoreDocumentResponse
-	37, // 45: vera.orbis.Msg.StoreKeyDerivation:output_type -> vera.orbis.MsgStoreKeyDerivationResponse
-	39, // 46: vera.orbis.Msg.CreateNodeInfo:output_type -> vera.orbis.MsgCreateNodeInfoResponse
-	41, // 47: vera.orbis.Msg.UpdateNodePeerId:output_type -> vera.orbis.MsgUpdateNodePeerIdResponse
-	43, // 48: vera.orbis.Msg.TransferNodeController:output_type -> vera.orbis.MsgTransferNodeControllerResponse
-	45, // 49: vera.orbis.Msg.AddNodeToWhitelist:output_type -> vera.orbis.MsgAddNodeToWhitelistResponse
-	47, // 50: vera.orbis.Msg.RemoveNodeFromWhitelist:output_type -> vera.orbis.MsgRemoveNodeFromWhitelistResponse
-	49, // 51: vera.orbis.Msg.DrainNodeKey:output_type -> vera.orbis.MsgDrainNodeKeyResponse
-	29, // [29:52] is the sub-list for method output_type
-	6,  // [6:29] is the sub-list for method input_type
+	38, // 23: vera.orbis.Msg.SetZkTicketAuth:input_type -> vera.orbis.MsgSetZkTicketAuth
+	40, // 24: vera.orbis.Msg.RetireZkTicketAuth:input_type -> vera.orbis.MsgRetireZkTicketAuth
+	42, // 25: vera.orbis.Msg.CreateNodeInfo:input_type -> vera.orbis.MsgCreateNodeInfo
+	44, // 26: vera.orbis.Msg.UpdateNodePeerId:input_type -> vera.orbis.MsgUpdateNodePeerId
+	46, // 27: vera.orbis.Msg.TransferNodeController:input_type -> vera.orbis.MsgTransferNodeController
+	48, // 28: vera.orbis.Msg.AddNodeToWhitelist:input_type -> vera.orbis.MsgAddNodeToWhitelist
+	50, // 29: vera.orbis.Msg.RemoveNodeFromWhitelist:input_type -> vera.orbis.MsgRemoveNodeFromWhitelist
+	52, // 30: vera.orbis.Msg.DrainNodeKey:input_type -> vera.orbis.MsgDrainNodeKey
+	2,  // 31: vera.orbis.Msg.UpdateParams:output_type -> vera.orbis.MsgUpdateParamsResponse
+	4,  // 32: vera.orbis.Msg.CreateRing:output_type -> vera.orbis.MsgCreateRingResponse
+	6,  // 33: vera.orbis.Msg.FinalizeRing:output_type -> vera.orbis.MsgFinalizeRingResponse
+	8,  // 34: vera.orbis.Msg.CancelPendingRing:output_type -> vera.orbis.MsgCancelPendingRingResponse
+	10, // 35: vera.orbis.Msg.StartRingReshareByAcp:output_type -> vera.orbis.MsgStartRingReshareByAcpResponse
+	14, // 36: vera.orbis.Msg.SetRingPssIntervalByAcp:output_type -> vera.orbis.MsgSetRingPssIntervalByAcpResponse
+	16, // 37: vera.orbis.Msg.SetRingPreShareEndpointsByAcp:output_type -> vera.orbis.MsgSetRingPreShareEndpointsByAcpResponse
+	18, // 38: vera.orbis.Msg.ScheduleRingUpgradeByAcp:output_type -> vera.orbis.MsgScheduleRingUpgradeByAcpResponse
+	20, // 39: vera.orbis.Msg.CancelRingUpgradeByAcp:output_type -> vera.orbis.MsgCancelRingUpgradeByAcpResponse
+	12, // 40: vera.orbis.Msg.CancelRingReshareByAcp:output_type -> vera.orbis.MsgCancelRingReshareByAcpResponse
+	22, // 41: vera.orbis.Msg.SetRingReportingByAcp:output_type -> vera.orbis.MsgSetRingReportingByAcpResponse
+	24, // 42: vera.orbis.Msg.AddRingTrustedAuthRelayByAcp:output_type -> vera.orbis.MsgAddRingTrustedAuthRelayByAcpResponse
+	26, // 43: vera.orbis.Msg.RemoveRingTrustedAuthRelayByAcp:output_type -> vera.orbis.MsgRemoveRingTrustedAuthRelayByAcpResponse
+	28, // 44: vera.orbis.Msg.FinalizeRingReshareByThresholdSignature:output_type -> vera.orbis.MsgFinalizeRingReshareByThresholdSignatureResponse
+	30, // 45: vera.orbis.Msg.SubmitReport:output_type -> vera.orbis.MsgSubmitReportResponse
+	35, // 46: vera.orbis.Msg.StoreDocument:output_type -> vera.orbis.MsgStoreDocumentResponse
+	37, // 47: vera.orbis.Msg.StoreKeyDerivation:output_type -> vera.orbis.MsgStoreKeyDerivationResponse
+	39, // 48: vera.orbis.Msg.SetZkTicketAuth:output_type -> vera.orbis.MsgSetZkTicketAuthResponse
+	41, // 49: vera.orbis.Msg.RetireZkTicketAuth:output_type -> vera.orbis.MsgRetireZkTicketAuthResponse
+	43, // 50: vera.orbis.Msg.CreateNodeInfo:output_type -> vera.orbis.MsgCreateNodeInfoResponse
+	45, // 51: vera.orbis.Msg.UpdateNodePeerId:output_type -> vera.orbis.MsgUpdateNodePeerIdResponse
+	47, // 52: vera.orbis.Msg.TransferNodeController:output_type -> vera.orbis.MsgTransferNodeControllerResponse
+	49, // 53: vera.orbis.Msg.AddNodeToWhitelist:output_type -> vera.orbis.MsgAddNodeToWhitelistResponse
+	51, // 54: vera.orbis.Msg.RemoveNodeFromWhitelist:output_type -> vera.orbis.MsgRemoveNodeFromWhitelistResponse
+	53, // 55: vera.orbis.Msg.DrainNodeKey:output_type -> vera.orbis.MsgDrainNodeKeyResponse
+	31, // [31:56] is the sub-list for method output_type
+	6,  // [6:31] is the sub-list for method input_type
 	6,  // [6:6] is the sub-list for extension type_name
 	6,  // [6:6] is the sub-list for extension extendee
 	0,  // [0:6] is the sub-list for field type_name
@@ -3352,11 +3638,11 @@ func file_vera_orbis_tx_proto_init() {
 	file_vera_orbis_tx_proto_msgTypes[8].OneofWrappers = []any{}
 	file_vera_orbis_tx_proto_msgTypes[32].OneofWrappers = []any{}
 	file_vera_orbis_tx_proto_msgTypes[33].OneofWrappers = []any{}
-	file_vera_orbis_tx_proto_msgTypes[43].OneofWrappers = []any{
+	file_vera_orbis_tx_proto_msgTypes[47].OneofWrappers = []any{
 		(*MsgAddNodeToWhitelist_PolicyId)(nil),
 		(*MsgAddNodeToWhitelist_RingId)(nil),
 	}
-	file_vera_orbis_tx_proto_msgTypes[45].OneofWrappers = []any{
+	file_vera_orbis_tx_proto_msgTypes[49].OneofWrappers = []any{
 		(*MsgRemoveNodeFromWhitelist_PolicyId)(nil),
 		(*MsgRemoveNodeFromWhitelist_RingId)(nil),
 	}
@@ -3366,7 +3652,7 @@ func file_vera_orbis_tx_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_vera_orbis_tx_proto_rawDesc), len(file_vera_orbis_tx_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   49,
+			NumMessages:   53,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

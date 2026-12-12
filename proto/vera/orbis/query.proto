@@ -11,6 +11,7 @@ import "vera/orbis/key_derivation.proto";
 import "vera/orbis/node_info.proto";
 import "vera/orbis/params.proto";
 import "vera/orbis/ring.proto";
+import "vera/orbis/zk_ticket_auth.proto";
 
 option go_package = "github.com/sourcenetwork/vera/x/orbis/types";
 
@@ -49,6 +50,13 @@ service Query {
   // KeyDerivations queries key derivations.
   rpc KeyDerivations(QueryKeyDerivationsRequest) returns (QueryKeyDerivationsResponse) {
     option (google.api.http).get = "/sourcenetwork/vera/orbis/key_derivations";
+  }
+
+  // ZkTicketAuth queries the ZK ticket-authorization side-record for a
+  // KeyDerivation or Document by its object_id. Returns an unset
+  // zk_ticket_auth (not an error) when no record has been installed.
+  rpc ZkTicketAuth(QueryZkTicketAuthRequest) returns (QueryZkTicketAuthResponse) {
+    option (google.api.http).get = "/sourcenetwork/vera/orbis/zk_ticket_auth/{object_id}";
   }
 
   // NodeInfo queries node info by node key.
@@ -131,6 +139,15 @@ message QueryKeyDerivationResponse {
 
 message QueryKeyDerivationsRequest {
   cosmos.base.query.v1beta1.PageRequest pagination = 1;
+}
+
+message QueryZkTicketAuthRequest {
+  string object_id = 1;
+}
+
+message QueryZkTicketAuthResponse {
+  // Unset when no record has been installed for object_id.
+  ZkTicketAuth zk_ticket_auth = 1;
 }
 
 message QueryKeyDerivationsResponse {
