@@ -328,6 +328,8 @@ message MsgSetZkTicketAuth {
   uint64 circuit_version = 6;
   string verifying_key = 7;
   string proving_artifacts_digest = 8;
+  // See ZkTicketAuth.require_acp in zk_ticket_auth.proto.
+  bool require_acp = 9;
 }
 
 message MsgSetZkTicketAuthResponse {

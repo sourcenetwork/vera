@@ -28,4 +28,10 @@ message ZkTicketAuth {
   // Content-addressed digest (hex) of this configuration's proving
   // artifacts, held in artifact storage elsewhere. Empty means absent.
   string proving_artifacts_digest = 7;
+  // When true, a redemption against this object must also carry and
+  // independently verify a second, ACP-resolvable identity (JWT, WebAuthn,
+  // or email) alongside the ticket itself; ACP then runs against that
+  // second identity. `false` (the default) is the original, ticket-only
+  // behavior.
+  bool require_acp = 8;
 }

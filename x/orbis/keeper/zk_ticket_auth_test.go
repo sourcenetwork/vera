@@ -87,6 +87,7 @@ func TestMsgServer_SetAndRetireZkTicketAuth(t *testing.T) {
 		CircuitVersion:         1,
 		VerifyingKey:           "bb",
 		ProvingArtifactsDigest: "cc",
+		RequireAcp:             true,
 	})
 	require.NoError(t, err)
 	require.Equal(t, uint64(1), setResp.Revision)
@@ -97,6 +98,7 @@ func TestMsgServer_SetAndRetireZkTicketAuth(t *testing.T) {
 	require.Equal(t, "aa", record.OwnerSecretCommitment)
 	require.Equal(t, "bb", record.VerifyingKey)
 	require.Equal(t, "cc", record.ProvingArtifactsDigest)
+	require.True(t, record.RequireAcp)
 
 	// A stale expected_revision on update is rejected, and leaves the
 	// record untouched.
@@ -123,6 +125,9 @@ func TestMsgServer_SetAndRetireZkTicketAuth(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, uint64(2), setResp2.Revision)
 	require.Equal(t, "dd", k.GetZkTicketAuth(baseCtx, objectID).OwnerSecretCommitment)
+	// require_acp is replaced wholesale on every update, not merged with the
+	// prior record -- omitting it here turns it back off.
+	require.False(t, k.GetZkTicketAuth(baseCtx, objectID).RequireAcp)
 
 	// A non-owner cannot retire it either.
 	_, err = k.RetireZkTicketAuth(otherCtx, &types.MsgRetireZkTicketAuth{

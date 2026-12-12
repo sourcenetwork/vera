@@ -1251,6 +1251,7 @@ func (k *Keeper) SetZkTicketAuth(goCtx context.Context, msg *types.MsgSetZkTicke
 		CircuitVersion:         msg.CircuitVersion,
 		VerifyingKey:           msg.VerifyingKey,
 		ProvingArtifactsDigest: msg.ProvingArtifactsDigest,
+		RequireAcp:             msg.RequireAcp,
 	}
 	k.PutZkTicketAuth(goCtx, record)
 

@@ -2311,8 +2311,10 @@ type MsgSetZkTicketAuth struct {
 	CircuitVersion         uint64 `protobuf:"varint,6,opt,name=circuit_version,json=circuitVersion,proto3" json:"circuit_version,omitempty"`
 	VerifyingKey           string `protobuf:"bytes,7,opt,name=verifying_key,json=verifyingKey,proto3" json:"verifying_key,omitempty"`
 	ProvingArtifactsDigest string `protobuf:"bytes,8,opt,name=proving_artifacts_digest,json=provingArtifactsDigest,proto3" json:"proving_artifacts_digest,omitempty"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	// See ZkTicketAuth.require_acp in zk_ticket_auth.proto.
+	RequireAcp    bool `protobuf:"varint,9,opt,name=require_acp,json=requireAcp,proto3" json:"require_acp,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *MsgSetZkTicketAuth) Reset() {
@@ -2399,6 +2401,13 @@ func (x *MsgSetZkTicketAuth) GetProvingArtifactsDigest() string {
 		return x.ProvingArtifactsDigest
 	}
 	return ""
+}
+
+func (x *MsgSetZkTicketAuth) GetRequireAcp() bool {
+	if x != nil {
+		return x.RequireAcp
+	}
+	return false
 }
 
 type MsgSetZkTicketAuthResponse struct {
@@ -3389,7 +3398,7 @@ const file_vera_orbis_tx_proto_rawDesc = "" +
 	"permission\x18\x06 \x01(\tR\n" +
 	"permission:\f\x82\xe7\xb0*\acreator\"K\n" +
 	"\x1dMsgStoreKeyDerivationResponse\x12*\n" +
-	"\x11key_derivation_id\x18\x01 \x01(\tR\x0fkeyDerivationId\"\xe1\x02\n" +
+	"\x11key_derivation_id\x18\x01 \x01(\tR\x0fkeyDerivationId\"\x82\x03\n" +
 	"\x12MsgSetZkTicketAuth\x12\x18\n" +
 	"\acreator\x18\x01 \x01(\tR\acreator\x12\x1b\n" +
 	"\tobject_id\x18\x02 \x01(\tR\bobjectId\x12+\n" +
@@ -3398,7 +3407,9 @@ const file_vera_orbis_tx_proto_rawDesc = "" +
 	"\bsuite_id\x18\x05 \x01(\tR\asuiteId\x12'\n" +
 	"\x0fcircuit_version\x18\x06 \x01(\x04R\x0ecircuitVersion\x12#\n" +
 	"\rverifying_key\x18\a \x01(\tR\fverifyingKey\x128\n" +
-	"\x18proving_artifacts_digest\x18\b \x01(\tR\x16provingArtifactsDigest:\f\x82\xe7\xb0*\acreator\"8\n" +
+	"\x18proving_artifacts_digest\x18\b \x01(\tR\x16provingArtifactsDigest\x12\x1f\n" +
+	"\vrequire_acp\x18\t \x01(\bR\n" +
+	"requireAcp:\f\x82\xe7\xb0*\acreator\"8\n" +
 	"\x1aMsgSetZkTicketAuthResponse\x12\x1a\n" +
 	"\brevision\x18\x01 \x01(\x04R\brevision\"\x89\x01\n" +
 	"\x15MsgRetireZkTicketAuth\x12\x18\n" +
