@@ -1212,26 +1212,31 @@ func (k *Keeper) StoreKeyDerivation(goCtx context.Context, msg *types.MsgStoreKe
 
 // SetZkTicketAuth installs or updates the ZK ticket-authorization
 // side-record for an existing KeyDerivation or Document. Authorized by
-// comparing the tx signer (resolved to a DID) against that target's own
-// stored creator_did -- not an ACP policy check, since this is the
-// object's owner managing their own configuration, not a ring-governed
-// change. expected_revision is a compare-and-swap precondition: 0 to
-// install for the first time (no record exists yet), or the revision the
-// creator believes is current to update it.
+// requiring the tx signer (resolved to a DID) to be either the target's
+// registered ACP owner, or an actor the target's own policy_id grants
+// ACPPermissionUpdateZkTicketAuth on (resource, object_id) (see
+// ensureZkTicketAuthAuthorized) -- not a bare creator_did comparison, and
+// not a ring-governed change either: this is the object's ACP owner (who
+// may delegate routine rotation to others purely through that policy's own
+// relation graph) managing their own configuration, with real ACP-native
+// ownership (transferable/revocable via ACP's own object lifecycle), not an
+// ad hoc orbis-chain field. expected_revision is a compare-and-swap
+// precondition: 0 to install for the first time (no record exists yet), or
+// the revision believed to be current to update it.
 func (k *Keeper) SetZkTicketAuth(goCtx context.Context, msg *types.MsgSetZkTicketAuth) (*types.MsgSetZkTicketAuthResponse, error) {
 	ctx := sdk.UnwrapSDKContext(goCtx)
 
-	creatorDID, err := k.GetAcpKeeper().GetActorDID(ctx, msg.Creator)
+	actorDID, err := k.GetAcpKeeper().GetActorDID(ctx, msg.Creator)
 	if err != nil {
 		return nil, err
 	}
 
-	targetCreatorDID, err := k.resolveZkTicketAuthTargetCreatorDID(goCtx, msg.ObjectId)
+	policyID, resource, err := k.resolveZkTicketAuthTarget(goCtx, msg.ObjectId)
 	if err != nil {
 		return nil, err
 	}
-	if targetCreatorDID != creatorDID {
-		return nil, types.ErrUnauthorizedZkTicketAuthUpdate
+	if err := k.ensureZkTicketAuthAuthorized(goCtx, policyID, resource, msg.ObjectId, actorDID); err != nil {
+		return nil, err
 	}
 
 	currentRevision := uint64(0)
@@ -1257,7 +1262,7 @@ func (k *Keeper) SetZkTicketAuth(goCtx context.Context, msg *types.MsgSetZkTicke
 
 	if err := ctx.EventManager().EmitTypedEvent(&types.EventZkTicketAuthSet{
 		ObjectId:   msg.ObjectId,
-		CreatorDid: creatorDID,
+		CreatorDid: actorDID,
 		Revision:   newRevision,
 	}); err != nil {
 		return nil, err
@@ -1268,21 +1273,23 @@ func (k *Keeper) SetZkTicketAuth(goCtx context.Context, msg *types.MsgSetZkTicke
 
 // RetireZkTicketAuth deletes the ZK ticket-authorization side-record for an
 // existing KeyDerivation or Document, authorized the same way as
-// SetZkTicketAuth.
+// SetZkTicketAuth: the tx signer must be either the target's registered
+// ACP owner or an actor the target's own policy_id grants
+// ACPPermissionUpdateZkTicketAuth on (resource, object_id).
 func (k *Keeper) RetireZkTicketAuth(goCtx context.Context, msg *types.MsgRetireZkTicketAuth) (*types.MsgRetireZkTicketAuthResponse, error) {
 	ctx := sdk.UnwrapSDKContext(goCtx)
 
-	creatorDID, err := k.GetAcpKeeper().GetActorDID(ctx, msg.Creator)
+	actorDID, err := k.GetAcpKeeper().GetActorDID(ctx, msg.Creator)
 	if err != nil {
 		return nil, err
 	}
 
-	targetCreatorDID, err := k.resolveZkTicketAuthTargetCreatorDID(goCtx, msg.ObjectId)
+	policyID, resource, err := k.resolveZkTicketAuthTarget(goCtx, msg.ObjectId)
 	if err != nil {
 		return nil, err
 	}
-	if targetCreatorDID != creatorDID {
-		return nil, types.ErrUnauthorizedZkTicketAuthUpdate
+	if err := k.ensureZkTicketAuthAuthorized(goCtx, policyID, resource, msg.ObjectId, actorDID); err != nil {
+		return nil, err
 	}
 
 	existing := k.GetZkTicketAuth(goCtx, msg.ObjectId)
@@ -1297,7 +1304,7 @@ func (k *Keeper) RetireZkTicketAuth(goCtx context.Context, msg *types.MsgRetireZ
 
 	if err := ctx.EventManager().EmitTypedEvent(&types.EventZkTicketAuthRetired{
 		ObjectId:   msg.ObjectId,
-		CreatorDid: creatorDID,
+		CreatorDid: actorDID,
 	}); err != nil {
 		return nil, err
 	}

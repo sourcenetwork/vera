@@ -7,4 +7,5 @@ const (
 	ACPRelationOperator     = "operator"
 	ACPPermissionCreateRing = "create_ring"
 	ACPPermissionUpdateRing = "update_ring"
+	ACPPermissionUpdateZkTicketAuth = "update_zk_ticket_auth"
 )

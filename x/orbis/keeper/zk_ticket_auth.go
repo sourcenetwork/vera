@@ -45,18 +45,18 @@ func (k *Keeper) DeleteZkTicketAuth(ctx context.Context, objectID string) {
 	store.Delete([]byte(objectID))
 }
 
-// resolveZkTicketAuthTargetCreatorDID finds objectID among this module's two
-// kinds of ZK-ticket-authorizable object (KeyDerivation, Document) and
-// returns its stored creator_did -- the only authority check
-// MsgSetZkTicketAuth/MsgRetireZkTicketAuth apply (see those handlers in
-// msg_server.go). Returns ErrZkTicketAuthTargetNotFound if objectID is
-// neither.
-func (k *Keeper) resolveZkTicketAuthTargetCreatorDID(ctx context.Context, objectID string) (string, error) {
+// resolveZkTicketAuthTarget finds objectID among this module's two kinds of
+// ZK-ticket-authorizable object (KeyDerivation, Document) and returns its
+// policy_id/resource -- the identity `ensureZkTicketAuthOwner`
+// (MsgSetZkTicketAuth/MsgRetireZkTicketAuth's own authority check, see
+// msg_server.go) looks up the ACP owner of. Returns
+// ErrZkTicketAuthTargetNotFound if objectID is neither.
+func (k *Keeper) resolveZkTicketAuthTarget(ctx context.Context, objectID string) (policyID string, resource string, err error) {
 	if kd := k.GetKeyDerivation(ctx, objectID); kd != nil {
-		return kd.CreatorDid, nil
+		return kd.PolicyId, kd.Resource, nil
 	}
 	if doc := k.GetDocument(ctx, objectID); doc != nil {
-		return doc.CreatorDid, nil
+		return doc.PolicyId, doc.Resource, nil
 	}
-	return "", types.ErrZkTicketAuthTargetNotFound
+	return "", "", types.ErrZkTicketAuthTargetNotFound
 }
