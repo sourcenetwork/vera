@@ -430,7 +430,9 @@ func TestMsgServer_ZkTicketAuth_ReinstallAfterRetirementContinuesRevision(t *tes
 	seedKeyDerivationOwnedBy(t, k, baseCtx, objectID, policyID, zkTicketAuthTestOwnerDID)
 	registerZkTicketAuthTarget(t, k, ownerCtx, ownerAddr, policyID, "resource", objectID)
 
-	// Install, then retire at revision 1.
+	// Install, then retire at revision 1. Retirement's tombstone burns one
+	// past that revision (2), not revision 1 itself -- see
+	// PutZkTicketAuthTombstone's doc comment for why.
 	_, err := k.SetZkTicketAuth(ownerCtx, &types.MsgSetZkTicketAuth{
 		Creator:               ownerAddr,
 		ObjectId:              objectID,
@@ -447,7 +449,7 @@ func TestMsgServer_ZkTicketAuth_ReinstallAfterRetirementContinuesRevision(t *tes
 	})
 	require.NoError(t, err)
 	require.Nil(t, k.GetZkTicketAuth(baseCtx, objectID))
-	require.Equal(t, uint64(1), k.GetZkTicketAuthRevision(baseCtx, objectID))
+	require.Equal(t, uint64(2), k.GetZkTicketAuthRevision(baseCtx, objectID))
 
 	// A stale reinstall prepared against the pre-retirement state (as a
 	// first-time install would use) must not silently apply to the
@@ -463,38 +465,56 @@ func TestMsgServer_ZkTicketAuth_ReinstallAfterRetirementContinuesRevision(t *tes
 	require.ErrorIs(t, err, types.ErrZkTicketAuthRevisionMismatch)
 	require.Nil(t, k.GetZkTicketAuth(baseCtx, objectID))
 
-	// Reinstalling against the revision it was actually retired at
-	// succeeds, and continues the counter rather than resetting to 1.
-	setResp, err := k.SetZkTicketAuth(ownerCtx, &types.MsgSetZkTicketAuth{
+	// Nor must a set signed against exactly the revision retirement itself
+	// read (1) -- as a request prepared and held back right before
+	// retirement would be. That exact revision is the one retirement's
+	// tombstone deliberately burns, precisely so a delayed request like
+	// this one can never reinstall the retired authorization.
+	_, err = k.SetZkTicketAuth(ownerCtx, &types.MsgSetZkTicketAuth{
 		Creator:               ownerAddr,
 		ObjectId:              objectID,
 		ExpectedRevision:      1,
+		OwnerSecretCommitment: "ff",
+		SuiteId:               "groth16-bls12-381-v1",
+		VerifyingKey:          "bb",
+	})
+	require.ErrorIs(t, err, types.ErrZkTicketAuthRevisionMismatch)
+	require.Nil(t, k.GetZkTicketAuth(baseCtx, objectID))
+
+	// Only the value GetZkTicketAuthRevision now actually reads (one past
+	// the retired revision) reinstalls it, continuing the counter past
+	// both the pre-retirement revision and retirement's own burned slot.
+	setResp, err := k.SetZkTicketAuth(ownerCtx, &types.MsgSetZkTicketAuth{
+		Creator:               ownerAddr,
+		ObjectId:              objectID,
+		ExpectedRevision:      2,
 		OwnerSecretCommitment: "22",
 		SuiteId:               "groth16-bls12-381-v1",
 		VerifyingKey:          "bb",
 	})
 	require.NoError(t, err)
-	require.Equal(t, uint64(2), setResp.Revision)
+	require.Equal(t, uint64(3), setResp.Revision)
 	require.Equal(t, "22", k.GetZkTicketAuth(baseCtx, objectID).OwnerSecretCommitment)
 
 	// Retiring the reinstalled record against the old, pre-retirement
 	// revision fails; against its own current revision it succeeds, and
-	// the tombstone continues to track the latest revision reached.
+	// the tombstone continues to track one past the latest revision
+	// reached.
 	_, err = k.RetireZkTicketAuth(ownerCtx, &types.MsgRetireZkTicketAuth{
 		Creator:          ownerAddr,
 		ObjectId:         objectID,
-		ExpectedRevision: 1,
+		ExpectedRevision: 2,
 	})
 	require.ErrorIs(t, err, types.ErrZkTicketAuthRevisionMismatch)
 
 	_, err = k.RetireZkTicketAuth(ownerCtx, &types.MsgRetireZkTicketAuth{
 		Creator:          ownerAddr,
 		ObjectId:         objectID,
-		ExpectedRevision: 2,
+		ExpectedRevision: 3,
 	})
 	require.NoError(t, err)
 	require.Nil(t, k.GetZkTicketAuth(baseCtx, objectID))
-	require.Equal(t, uint64(2), k.GetZkTicketAuthRevision(baseCtx, objectID))
+	require.Equal(t, uint64(4), k.GetZkTicketAuthRevision(baseCtx, objectID))
 }
 
 // TestMsgServer_EnsureZkTicketAuthAuthorized_RejectsArchivedObject confirms

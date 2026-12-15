@@ -47,15 +47,21 @@ func (k *Keeper) DeleteZkTicketAuth(ctx context.Context, objectID string) {
 	store.Delete([]byte(objectID))
 }
 
-// PutZkTicketAuthTombstone persists object_id's last revision past a
-// RetireZkTicketAuth deletion of its main record (msg_server.go), so a
-// later SetZkTicketAuth reinstalling the same object_id continues the
-// revision counter instead of resetting to 1 -- a signed update or
-// retirement prepared against the pre-retirement revision then still fails
-// its compare-and-swap against the replacement record, rather than
-// silently matching it. Never deleted; unlike the main record, not
-// returned by GetZkTicketAuth -- it is an internal continuity marker, not
-// part of the record's own content.
+// PutZkTicketAuthTombstone persists the revision past a RetireZkTicketAuth
+// deletion of object_id's main record, one past the revision retirement
+// actually read (see that handler in msg_server.go: it calls this with
+// existing.Revision+1, not existing.Revision itself) -- so the exact
+// revision a signed request could have been prepared against right before
+// retirement can never again satisfy any later request's compare-and-swap.
+// Without that +1, a SetZkTicketAuth signed and held back (a still-valid
+// signer, an unused sequence) before retirement, expecting the very
+// revision retirement reads, would still match this tombstone afterward
+// and silently reinstall the retired authorization. A later
+// SetZkTicketAuth reinstalling the same object_id for real reads this
+// value as the revision to present, continuing the counter past it rather
+// than resetting to 1. Never deleted; unlike the main record, not returned
+// by GetZkTicketAuth -- it is an internal continuity marker, not part of
+// the record's own content.
 func (k *Keeper) PutZkTicketAuthTombstone(ctx context.Context, objectID string, revision uint64) {
 	storeAdapter := runtime.KVStoreAdapter(k.storeService.OpenKVStore(ctx))
 	store := prefix.NewStore(storeAdapter, types.KeyPrefix(types.ZkTicketAuthTombstoneKeyPrefix))
@@ -64,9 +70,10 @@ func (k *Keeper) PutZkTicketAuthTombstone(ctx context.Context, objectID string, 
 
 // GetZkTicketAuthRevision returns object_id's revision for a
 // SetZkTicketAuth compare-and-swap: the installed record's own revision if
-// one exists, else the last revision a prior installation reached before
-// being retired (PutZkTicketAuthTombstone), else 0 for an object_id that
-// has never had a side-record installed at all.
+// one exists, else one past the last revision a prior installation
+// reached before being retired (PutZkTicketAuthTombstone on why one past
+// it, not that revision itself), else 0 for an object_id that has never
+// had a side-record installed at all.
 func (k *Keeper) GetZkTicketAuthRevision(ctx context.Context, objectID string) uint64 {
 	if existing := k.GetZkTicketAuth(ctx, objectID); existing != nil {
 		return existing.Revision

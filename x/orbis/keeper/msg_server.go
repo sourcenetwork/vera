@@ -1223,9 +1223,9 @@ func (k *Keeper) StoreKeyDerivation(goCtx context.Context, msg *types.MsgStoreKe
 // ad hoc orbis-chain field. expected_revision is a compare-and-swap
 // precondition: 0 to install for the first time (no record exists yet and
 // never has), or the revision believed to be current to update it -- or,
-// for an object_id that was previously retired, the revision it was
-// retired at (GetZkTicketAuthRevision), never 0 again; see
-// PutZkTicketAuthTombstone.
+// for an object_id that was previously retired, the value
+// GetZkTicketAuthRevision now reads for it (one past the revision it was
+// retired at), never 0 again; see PutZkTicketAuthTombstone.
 func (k *Keeper) SetZkTicketAuth(goCtx context.Context, msg *types.MsgSetZkTicketAuth) (*types.MsgSetZkTicketAuthResponse, error) {
 	ctx := sdk.UnwrapSDKContext(goCtx)
 
@@ -1301,7 +1301,11 @@ func (k *Keeper) RetireZkTicketAuth(goCtx context.Context, msg *types.MsgRetireZ
 	}
 
 	k.DeleteZkTicketAuth(goCtx, msg.ObjectId)
-	k.PutZkTicketAuthTombstone(goCtx, msg.ObjectId, existing.Revision)
+	// +1, not existing.Revision itself: see PutZkTicketAuthTombstone's doc
+	// comment for why a bare copy of the revision retirement just read
+	// would let a signed, held-back request from right before retirement
+	// reinstall the retired authorization.
+	k.PutZkTicketAuthTombstone(goCtx, msg.ObjectId, existing.Revision+1)
 
 	if err := ctx.EventManager().EmitTypedEvent(&types.EventZkTicketAuthRetired{
 		ObjectId:   msg.ObjectId,
