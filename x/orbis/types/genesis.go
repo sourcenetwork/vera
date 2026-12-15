@@ -1,6 +1,9 @@
 package types
 
-import "fmt"
+import (
+	"encoding/hex"
+	"fmt"
+)
 
 // DefaultGenesis returns the default genesis state.
 func DefaultGenesis() *GenesisState {
@@ -99,6 +102,31 @@ func (gs GenesisState) Validate() error {
 		if record.ObjectId == "" {
 			return fmt.Errorf("zk_ticket_auths object_id cannot be empty")
 		}
+		// 0 is not a reachable revision for an installed record: the first
+		// SetZkTicketAuth always produces revision 1 (MsgServer.SetZkTicketAuth,
+		// msg_server.go), so an active record claiming 0 is corrupt,
+		// genesis-imported state, not something live state transitions can
+		// ever produce.
+		if record.Revision == 0 {
+			return fmt.Errorf("zk_ticket_auths entry for object_id %q has revision 0, which is never installed", record.ObjectId)
+		}
+		// Mirrors MsgSetZkTicketAuth.ValidateBasic's content checks -- a
+		// genesis-imported record should meet the same bar as one a live
+		// transaction could actually produce.
+		if record.SuiteId == "" {
+			return fmt.Errorf("zk_ticket_auths entry for object_id %q is missing suite_id", record.ObjectId)
+		}
+		if _, err := hex.DecodeString(record.OwnerSecretCommitment); err != nil || record.OwnerSecretCommitment == "" {
+			return fmt.Errorf("zk_ticket_auths entry for object_id %q: owner_secret_commitment must be non-empty hex", record.ObjectId)
+		}
+		if _, err := hex.DecodeString(record.VerifyingKey); err != nil || record.VerifyingKey == "" {
+			return fmt.Errorf("zk_ticket_auths entry for object_id %q: verifying_key must be non-empty hex", record.ObjectId)
+		}
+		if record.ProvingArtifactsDigest != "" {
+			if _, err := hex.DecodeString(record.ProvingArtifactsDigest); err != nil {
+				return fmt.Errorf("zk_ticket_auths entry for object_id %q: proving_artifacts_digest must be hex when present", record.ObjectId)
+			}
+		}
 		if _, found := seenZkTicketAuths[record.ObjectId]; found {
 			return fmt.Errorf("duplicate zk_ticket_auths entry for object_id %q", record.ObjectId)
 		}
@@ -109,6 +137,12 @@ func (gs GenesisState) Validate() error {
 	for _, entry := range gs.ZkTicketAuthTombstones {
 		if entry.ObjectId == "" {
 			return fmt.Errorf("zk_ticket_auth_tombstones object_id cannot be empty")
+		}
+		// 0 is not reachable either: a tombstone is only ever written as
+		// an already-installed record's own revision plus 1 (RetireZkTicketAuth,
+		// msg_server.go), and that record's revision is itself never 0.
+		if entry.Revision == 0 {
+			return fmt.Errorf("zk_ticket_auth_tombstones entry for object_id %q has revision 0, which retirement never writes", entry.ObjectId)
 		}
 		if _, found := seenZkTicketAuths[entry.ObjectId]; found {
 			return fmt.Errorf("zk_ticket_auth_tombstones object_id %q has an active record; a tombstone is only for a retired one", entry.ObjectId)

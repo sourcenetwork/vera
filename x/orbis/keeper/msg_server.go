@@ -2,6 +2,7 @@ package keeper
 
 import (
 	"context"
+	"math"
 	"slices"
 
 	errorsmod "cosmossdk.io/errors"
@@ -1246,6 +1247,9 @@ func (k *Keeper) SetZkTicketAuth(goCtx context.Context, msg *types.MsgSetZkTicke
 	if msg.ExpectedRevision != currentRevision {
 		return nil, types.ErrZkTicketAuthRevisionMismatch
 	}
+	if currentRevision == math.MaxUint64 {
+		return nil, types.ErrZkTicketAuthRevisionExhausted
+	}
 
 	newRevision := currentRevision + 1
 	record := types.ZkTicketAuth{
@@ -1259,6 +1263,10 @@ func (k *Keeper) SetZkTicketAuth(goCtx context.Context, msg *types.MsgSetZkTicke
 		RequireAcp:             msg.RequireAcp,
 	}
 	k.PutZkTicketAuth(goCtx, record)
+	// The record is active again: any tombstone left from a prior
+	// retirement is now stale, unreachable state -- see
+	// DeleteZkTicketAuthTombstone's doc comment.
+	k.DeleteZkTicketAuthTombstone(goCtx, msg.ObjectId)
 
 	if err := ctx.EventManager().EmitTypedEvent(&types.EventZkTicketAuthSet{
 		ObjectId:   msg.ObjectId,
@@ -1298,6 +1306,9 @@ func (k *Keeper) RetireZkTicketAuth(goCtx context.Context, msg *types.MsgRetireZ
 	}
 	if msg.ExpectedRevision != existing.Revision {
 		return nil, types.ErrZkTicketAuthRevisionMismatch
+	}
+	if existing.Revision == math.MaxUint64 {
+		return nil, types.ErrZkTicketAuthRevisionExhausted
 	}
 
 	k.DeleteZkTicketAuth(goCtx, msg.ObjectId)

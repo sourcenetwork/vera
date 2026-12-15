@@ -148,6 +148,14 @@ message QueryZkTicketAuthRequest {
 message QueryZkTicketAuthResponse {
   // Unset when no record has been installed for object_id.
   ZkTicketAuth zk_ticket_auth = 1;
+  // The expected_revision a MsgSetZkTicketAuth or MsgRetireZkTicketAuth for
+  // object_id must present right now to pass its compare-and-swap: 0 if
+  // zk_ticket_auth has never been installed, zk_ticket_auth.revision if it
+  // is currently installed, or -- when zk_ticket_auth is unset because a
+  // prior installation was retired -- the revision needed to reinstall it,
+  // which is not the revision it was retired at (see
+  // ZkTicketAuthTombstoneEntry in genesis.proto).
+  uint64 next_expected_revision = 2;
 }
 
 message QueryKeyDerivationsResponse {

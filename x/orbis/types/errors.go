@@ -52,4 +52,5 @@ var (
 	ErrZkTicketAuthRevisionMismatch   = sdkerrors.Register(ModuleName, 1249, "expected_revision does not match the current zk ticket auth revision")
 	ErrZkTicketAuthNotFound           = sdkerrors.Register(ModuleName, 1250, "zk ticket auth record not found")
 	ErrInvalidZkTicketAuth            = sdkerrors.Register(ModuleName, 1251, "invalid zk ticket auth")
+	ErrZkTicketAuthRevisionExhausted  = sdkerrors.Register(ModuleName, 1252, "zk ticket auth revision counter is exhausted")
 )

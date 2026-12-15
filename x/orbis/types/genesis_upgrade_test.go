@@ -150,3 +150,119 @@ func TestGenesisValidateNodeDemerits(t *testing.T) {
 	}
 	require.ErrorContains(t, duplicate.Validate(), "duplicate node_demerits entry")
 }
+
+func validZkTicketAuth(objectID string) ZkTicketAuth {
+	return ZkTicketAuth{
+		ObjectId:              objectID,
+		Revision:              1,
+		OwnerSecretCommitment: "aa",
+		SuiteId:               "groth16-bls12-381-v1",
+		VerifyingKey:          "bb",
+	}
+}
+
+func TestGenesisValidateZkTicketAuths(t *testing.T) {
+	valid := DefaultGenesis()
+	valid.ZkTicketAuths = []ZkTicketAuth{validZkTicketAuth("kd-1")}
+	require.NoError(t, valid.Validate())
+
+	// An absent proving_artifacts_digest is accepted; only a present,
+	// non-hex one is rejected.
+	withDigest := DefaultGenesis()
+	record := validZkTicketAuth("kd-1")
+	record.ProvingArtifactsDigest = "cc"
+	withDigest.ZkTicketAuths = []ZkTicketAuth{record}
+	require.NoError(t, withDigest.Validate())
+
+	testCases := []struct {
+		name     string
+		mutate   func(record *ZkTicketAuth)
+		errMatch string
+	}{
+		{
+			name:     "missing object_id",
+			mutate:   func(r *ZkTicketAuth) { r.ObjectId = "" },
+			errMatch: "zk_ticket_auths object_id cannot be empty",
+		},
+		{
+			name:     "zero revision",
+			mutate:   func(r *ZkTicketAuth) { r.Revision = 0 },
+			errMatch: "revision 0, which is never installed",
+		},
+		{
+			name:     "missing suite_id",
+			mutate:   func(r *ZkTicketAuth) { r.SuiteId = "" },
+			errMatch: "missing suite_id",
+		},
+		{
+			name:     "empty owner_secret_commitment",
+			mutate:   func(r *ZkTicketAuth) { r.OwnerSecretCommitment = "" },
+			errMatch: "owner_secret_commitment must be non-empty hex",
+		},
+		{
+			name:     "non-hex owner_secret_commitment",
+			mutate:   func(r *ZkTicketAuth) { r.OwnerSecretCommitment = "zz" },
+			errMatch: "owner_secret_commitment must be non-empty hex",
+		},
+		{
+			name:     "empty verifying_key",
+			mutate:   func(r *ZkTicketAuth) { r.VerifyingKey = "" },
+			errMatch: "verifying_key must be non-empty hex",
+		},
+		{
+			name:     "non-hex verifying_key",
+			mutate:   func(r *ZkTicketAuth) { r.VerifyingKey = "zz" },
+			errMatch: "verifying_key must be non-empty hex",
+		},
+		{
+			name:     "non-hex proving_artifacts_digest",
+			mutate:   func(r *ZkTicketAuth) { r.ProvingArtifactsDigest = "zz" },
+			errMatch: "proving_artifacts_digest must be hex when present",
+		},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			genesis := DefaultGenesis()
+			record := validZkTicketAuth("kd-1")
+			tc.mutate(&record)
+			genesis.ZkTicketAuths = []ZkTicketAuth{record}
+			require.ErrorContains(t, genesis.Validate(), tc.errMatch)
+		})
+	}
+
+	duplicate := DefaultGenesis()
+	duplicate.ZkTicketAuths = []ZkTicketAuth{validZkTicketAuth("kd-1"), validZkTicketAuth("kd-1")}
+	require.ErrorContains(t, duplicate.Validate(), "duplicate zk_ticket_auths entry")
+}
+
+func TestGenesisValidateZkTicketAuthTombstones(t *testing.T) {
+	valid := DefaultGenesis()
+	valid.ZkTicketAuthTombstones = []ZkTicketAuthTombstoneEntry{{ObjectId: "kd-1", Revision: 2}}
+	require.NoError(t, valid.Validate())
+
+	missingObjectID := DefaultGenesis()
+	missingObjectID.ZkTicketAuthTombstones = []ZkTicketAuthTombstoneEntry{{Revision: 2}}
+	require.ErrorContains(t, missingObjectID.Validate(), "zk_ticket_auth_tombstones object_id cannot be empty")
+
+	zeroRevision := DefaultGenesis()
+	zeroRevision.ZkTicketAuthTombstones = []ZkTicketAuthTombstoneEntry{{ObjectId: "kd-1"}}
+	require.ErrorContains(t, zeroRevision.Validate(), "revision 0, which retirement never writes")
+
+	// A tombstone for an object_id that also has an active record is
+	// contradictory state -- only InitGenesis's own PutZkTicketAuth then
+	// PutZkTicketAuthTombstone ordering could even construct it, and a
+	// successful SetZkTicketAuth reinstall always deletes the tombstone
+	// (DeleteZkTicketAuthTombstone) before this could arise from live
+	// state transitions.
+	activeAndTombstoned := DefaultGenesis()
+	activeAndTombstoned.ZkTicketAuths = []ZkTicketAuth{validZkTicketAuth("kd-1")}
+	activeAndTombstoned.ZkTicketAuthTombstones = []ZkTicketAuthTombstoneEntry{{ObjectId: "kd-1", Revision: 2}}
+	require.ErrorContains(t, activeAndTombstoned.Validate(), "has an active record; a tombstone is only for a retired one")
+
+	duplicate := DefaultGenesis()
+	duplicate.ZkTicketAuthTombstones = []ZkTicketAuthTombstoneEntry{
+		{ObjectId: "kd-1", Revision: 2},
+		{ObjectId: "kd-1", Revision: 3},
+	}
+	require.ErrorContains(t, duplicate.Validate(), "duplicate zk_ticket_auth_tombstones entry")
+}

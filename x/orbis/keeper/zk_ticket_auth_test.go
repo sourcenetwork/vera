@@ -1,6 +1,7 @@
 package keeper
 
 import (
+	"math"
 	"testing"
 
 	sdk "github.com/cosmos/cosmos-sdk/types"
@@ -392,9 +393,12 @@ func TestKeeper_ZkTicketAuthQuery_UnsetIsNotAnError(t *testing.T) {
 	seedKeyDerivationOwnedBy(t, k, baseCtx, "kd-zk-2", policyID, zkTicketAuthTestOwnerDID)
 	registerZkTicketAuthTarget(t, k, ownerCtx, ownerAddr, policyID, "resource", "kd-zk-2")
 
+	// Unset: NextExpectedRevision is 0, the value a first-time install must
+	// present.
 	resp, err := k.ZkTicketAuth(baseCtx, &types.QueryZkTicketAuthRequest{ObjectId: "kd-zk-2"})
 	require.NoError(t, err)
 	require.Nil(t, resp.ZkTicketAuth)
+	require.Equal(t, uint64(0), resp.NextExpectedRevision)
 
 	_, err = k.SetZkTicketAuth(ownerCtx, &types.MsgSetZkTicketAuth{
 		Creator:               ownerAddr,
@@ -406,10 +410,27 @@ func TestKeeper_ZkTicketAuthQuery_UnsetIsNotAnError(t *testing.T) {
 	})
 	require.NoError(t, err)
 
+	// Installed: NextExpectedRevision tracks the record's own revision,
+	// same as ZkTicketAuth.Revision.
 	resp2, err := k.ZkTicketAuth(baseCtx, &types.QueryZkTicketAuthRequest{ObjectId: "kd-zk-2"})
 	require.NoError(t, err)
 	require.NotNil(t, resp2.ZkTicketAuth)
 	require.Equal(t, uint64(1), resp2.ZkTicketAuth.Revision)
+	require.Equal(t, uint64(1), resp2.NextExpectedRevision)
+
+	// Retired: ZkTicketAuth goes back to unset, but NextExpectedRevision
+	// still tells a caller what a reinstall must present -- it is not 0
+	// again, and not the retired record's own revision (1) either.
+	_, err = k.RetireZkTicketAuth(ownerCtx, &types.MsgRetireZkTicketAuth{
+		Creator:          ownerAddr,
+		ObjectId:         "kd-zk-2",
+		ExpectedRevision: 1,
+	})
+	require.NoError(t, err)
+	resp3, err := k.ZkTicketAuth(baseCtx, &types.QueryZkTicketAuthRequest{ObjectId: "kd-zk-2"})
+	require.NoError(t, err)
+	require.Nil(t, resp3.ZkTicketAuth)
+	require.Equal(t, uint64(2), resp3.NextExpectedRevision)
 }
 
 // TestMsgServer_ZkTicketAuth_ReinstallAfterRetirementContinuesRevision
@@ -496,6 +517,13 @@ func TestMsgServer_ZkTicketAuth_ReinstallAfterRetirementContinuesRevision(t *tes
 	require.Equal(t, uint64(3), setResp.Revision)
 	require.Equal(t, "22", k.GetZkTicketAuth(baseCtx, objectID).OwnerSecretCommitment)
 
+	// The reinstall also cleared the now-obsolete tombstone: genesis
+	// export must not carry a tombstone alongside an active record for the
+	// same object_id (GenesisState.Validate rejects exactly that
+	// combination), and GetAllZkTicketAuthTombstones is what ExportGenesis
+	// reads from.
+	require.Empty(t, k.GetAllZkTicketAuthTombstones(baseCtx))
+
 	// Retiring the reinstalled record against the old, pre-retirement
 	// revision fails; against its own current revision it succeeds, and
 	// the tombstone continues to track one past the latest revision
@@ -574,4 +602,51 @@ func TestMsgServer_EnsureZkTicketAuthAuthorized_RejectsArchivedObject(t *testing
 	})
 	require.ErrorIs(t, err, types.ErrUnauthorizedZkTicketAuthUpdate)
 	require.Equal(t, "aa", k.GetZkTicketAuth(baseCtx, objectID).OwnerSecretCommitment)
+}
+
+// TestMsgServer_ZkTicketAuth_RejectsExhaustedRevisionBeforeMutatingState
+// confirms SetZkTicketAuth/RetireZkTicketAuth reject a revision counter
+// already at math.MaxUint64 up front, rather than silently wrapping to 0
+// on the +1 -- which would be indistinguishable from "never installed" and
+// let a stale compare-and-swap succeed again. An ordinary, far smaller
+// increment (1 to 2, exercised throughout the other tests in this file)
+// is unaffected.
+func TestMsgServer_ZkTicketAuth_RejectsExhaustedRevisionBeforeMutatingState(t *testing.T) {
+	k, authKeeper, baseCtx := setupOrbisKeeper(t)
+	ownerCtx := baseCtx.WithValue(appparams.ExtractedDIDContextKey, zkTicketAuthTestOwnerDID)
+	ownerAddr, _ := testAccountWithPubKey(t, baseCtx, authKeeper)
+
+	policyID := createACPPolicy(t, k, ownerCtx, ownerAddr, testZkTicketAuthPolicy)
+	const objectID = "kd-zk-exhausted"
+	seedKeyDerivationOwnedBy(t, k, baseCtx, objectID, policyID, zkTicketAuthTestOwnerDID)
+	registerZkTicketAuthTarget(t, k, ownerCtx, ownerAddr, policyID, "resource", objectID)
+
+	// Directly seeds the exhausted state -- reaching it through 2^64
+	// ordinary increments isn't something a test can do.
+	k.PutZkTicketAuth(baseCtx, types.ZkTicketAuth{
+		ObjectId:              objectID,
+		Revision:              math.MaxUint64,
+		OwnerSecretCommitment: "aa",
+		SuiteId:               "groth16-bls12-381-v1",
+		VerifyingKey:          "bb",
+	})
+
+	_, err := k.SetZkTicketAuth(ownerCtx, &types.MsgSetZkTicketAuth{
+		Creator:               ownerAddr,
+		ObjectId:              objectID,
+		ExpectedRevision:      math.MaxUint64,
+		OwnerSecretCommitment: "cc",
+		SuiteId:               "groth16-bls12-381-v1",
+		VerifyingKey:          "bb",
+	})
+	require.ErrorIs(t, err, types.ErrZkTicketAuthRevisionExhausted)
+	require.Equal(t, uint64(math.MaxUint64), k.GetZkTicketAuth(baseCtx, objectID).Revision)
+
+	_, err = k.RetireZkTicketAuth(ownerCtx, &types.MsgRetireZkTicketAuth{
+		Creator:          ownerAddr,
+		ObjectId:         objectID,
+		ExpectedRevision: math.MaxUint64,
+	})
+	require.ErrorIs(t, err, types.ErrZkTicketAuthRevisionExhausted)
+	require.NotNil(t, k.GetZkTicketAuth(baseCtx, objectID))
 }

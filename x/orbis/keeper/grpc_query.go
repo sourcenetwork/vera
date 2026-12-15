@@ -127,7 +127,10 @@ func (k *Keeper) ZkTicketAuth(ctx context.Context, req *types.QueryZkTicketAuthR
 		return nil, status.Error(codes.InvalidArgument, "object_id is required")
 	}
 
-	return &types.QueryZkTicketAuthResponse{ZkTicketAuth: k.GetZkTicketAuth(ctx, req.ObjectId)}, nil
+	return &types.QueryZkTicketAuthResponse{
+		ZkTicketAuth:         k.GetZkTicketAuth(ctx, req.ObjectId),
+		NextExpectedRevision: k.GetZkTicketAuthRevision(ctx, req.ObjectId),
+	}, nil
 }
 
 func (k *Keeper) NodeInfo(ctx context.Context, req *types.QueryNodeInfoRequest) (*types.QueryNodeInfoResponse, error) {

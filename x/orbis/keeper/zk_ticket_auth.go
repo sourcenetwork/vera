@@ -59,13 +59,31 @@ func (k *Keeper) DeleteZkTicketAuth(ctx context.Context, objectID string) {
 // and silently reinstall the retired authorization. A later
 // SetZkTicketAuth reinstalling the same object_id for real reads this
 // value as the revision to present, continuing the counter past it rather
-// than resetting to 1. Never deleted; unlike the main record, not returned
-// by GetZkTicketAuth -- it is an internal continuity marker, not part of
-// the record's own content.
+// than resetting to 1. Outlives the record it was written for until a
+// successful SetZkTicketAuth reinstalls object_id (DeleteZkTicketAuthTombstone,
+// msg_server.go), at which point it is obsolete: the reinstalled record is
+// now the authoritative revision, and if it is retired again a fresh
+// tombstone is written from that record's own revision, never this stale
+// one. Unlike the main record, not returned by GetZkTicketAuth -- it is an
+// internal continuity marker, not part of the record's own content.
 func (k *Keeper) PutZkTicketAuthTombstone(ctx context.Context, objectID string, revision uint64) {
 	storeAdapter := runtime.KVStoreAdapter(k.storeService.OpenKVStore(ctx))
 	store := prefix.NewStore(storeAdapter, types.KeyPrefix(types.ZkTicketAuthTombstoneKeyPrefix))
 	store.Set([]byte(objectID), sdk.Uint64ToBigEndian(revision))
+}
+
+// DeleteZkTicketAuthTombstone removes object_id's tombstone
+// (PutZkTicketAuthTombstone), if one exists. Called once a SetZkTicketAuth
+// reinstall succeeds: a tombstone alongside an active record for the same
+// object_id is stale, unreachable state (GetZkTicketAuthRevision never
+// reads it while the main record exists) that would otherwise persist
+// forever and, left in genesis export alongside the now-active record,
+// violate GenesisState.Validate's invariant that a tombstone exists only
+// for a retired object_id.
+func (k *Keeper) DeleteZkTicketAuthTombstone(ctx context.Context, objectID string) {
+	storeAdapter := runtime.KVStoreAdapter(k.storeService.OpenKVStore(ctx))
+	store := prefix.NewStore(storeAdapter, types.KeyPrefix(types.ZkTicketAuthTombstoneKeyPrefix))
+	store.Delete([]byte(objectID))
 }
 
 // GetZkTicketAuthRevision returns object_id's revision for a
