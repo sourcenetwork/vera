@@ -1221,8 +1221,11 @@ func (k *Keeper) StoreKeyDerivation(goCtx context.Context, msg *types.MsgStoreKe
 // relation graph) managing their own configuration, with real ACP-native
 // ownership (transferable/revocable via ACP's own object lifecycle), not an
 // ad hoc orbis-chain field. expected_revision is a compare-and-swap
-// precondition: 0 to install for the first time (no record exists yet), or
-// the revision believed to be current to update it.
+// precondition: 0 to install for the first time (no record exists yet and
+// never has), or the revision believed to be current to update it -- or,
+// for an object_id that was previously retired, the revision it was
+// retired at (GetZkTicketAuthRevision), never 0 again; see
+// PutZkTicketAuthTombstone.
 func (k *Keeper) SetZkTicketAuth(goCtx context.Context, msg *types.MsgSetZkTicketAuth) (*types.MsgSetZkTicketAuthResponse, error) {
 	ctx := sdk.UnwrapSDKContext(goCtx)
 
@@ -1239,10 +1242,7 @@ func (k *Keeper) SetZkTicketAuth(goCtx context.Context, msg *types.MsgSetZkTicke
 		return nil, err
 	}
 
-	currentRevision := uint64(0)
-	if existing := k.GetZkTicketAuth(goCtx, msg.ObjectId); existing != nil {
-		currentRevision = existing.Revision
-	}
+	currentRevision := k.GetZkTicketAuthRevision(goCtx, msg.ObjectId)
 	if msg.ExpectedRevision != currentRevision {
 		return nil, types.ErrZkTicketAuthRevisionMismatch
 	}
@@ -1301,6 +1301,7 @@ func (k *Keeper) RetireZkTicketAuth(goCtx context.Context, msg *types.MsgRetireZ
 	}
 
 	k.DeleteZkTicketAuth(goCtx, msg.ObjectId)
+	k.PutZkTicketAuthTombstone(goCtx, msg.ObjectId, existing.Revision)
 
 	if err := ctx.EventManager().EmitTypedEvent(&types.EventZkTicketAuthRetired{
 		ObjectId:   msg.ObjectId,

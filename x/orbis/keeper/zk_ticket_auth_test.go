@@ -44,8 +44,8 @@ resources:
 // (bypassing StoreKeyDerivation's ring-finalization checks, which are
 // irrelevant to zk_ticket_auth's own authorization logic), filed under
 // policyID/"resource" -- the ACP identity zk_ticket_auth administration
-// actually checks now (ensureZkTicketAuthOwner). creatorDID is kept only as
-// ordinary object metadata; it plays no role in that check.
+// actually checks now (ensureZkTicketAuthAuthorized). creatorDID is kept
+// only as ordinary object metadata; it plays no role in that check.
 func seedKeyDerivationOwnedBy(t *testing.T, k Keeper, ctx sdk.Context, id, policyID, creatorDID string) {
 	t.Helper()
 	k.SetKeyDerivation(ctx, types.KeyDerivation{
@@ -61,13 +61,28 @@ func seedKeyDerivationOwnedBy(t *testing.T, k Keeper, ctx sdk.Context, id, polic
 
 // registerZkTicketAuthTarget registers (policyID, resource, objectID) as an
 // ACP object, making whichever actor `ctx` resolves to (via ctxWithDID) its
-// ACP owner -- the authority ensureZkTicketAuthOwner requires.
+// ACP owner -- the authority ensureZkTicketAuthAuthorized's owner path
+// requires.
 func registerZkTicketAuthTarget(t *testing.T, k Keeper, ctx sdk.Context, creatorAddr, policyID, resource, objectID string) {
 	t.Helper()
 	_, err := k.GetAcpKeeper().DirectPolicyCmd(ctx, &acptypes.MsgDirectPolicyCmd{
 		Creator:  creatorAddr,
 		PolicyId: policyID,
 		Cmd:      acptypes.NewRegisterObjectCmd(coretypes.NewObject(resource, objectID)),
+	})
+	require.NoError(t, err)
+}
+
+// archiveZkTicketAuthTarget archives an already-registered (policyID,
+// resource, objectID) ACP object -- ensureZkTicketAuthAuthorized must
+// reject both its owner and any update_zk_ticket_auth delegate once this
+// has run, see TestMsgServer_EnsureZkTicketAuthAuthorized_RejectsArchivedObject.
+func archiveZkTicketAuthTarget(t *testing.T, k Keeper, ctx sdk.Context, creatorAddr, policyID, resource, objectID string) {
+	t.Helper()
+	_, err := k.GetAcpKeeper().DirectPolicyCmd(ctx, &acptypes.MsgDirectPolicyCmd{
+		Creator:  creatorAddr,
+		PolicyId: policyID,
+		Cmd:      acptypes.NewArchiveObjectCmd(coretypes.NewObject(resource, objectID)),
 	})
 	require.NoError(t, err)
 }
@@ -342,8 +357,8 @@ func TestMsgServer_SetZkTicketAuth_UndeclaredPermissionHasNoDelegation(t *testin
 	seedKeyDerivationOwnedBy(t, k, baseCtx, objectID, policyID, zkTicketAuthTestOwnerDID)
 	registerZkTicketAuthTarget(t, k, ownerCtx, ownerAddr, policyID, "resource", objectID)
 
-	// The owner is unaffected: ensureZkTicketAuthOwner needs no declared
-	// permission.
+	// The owner is unaffected: ensureZkTicketAuthAuthorized's owner-ACP
+	// check needs no declared permission.
 	_, err := k.SetZkTicketAuth(ownerCtx, &types.MsgSetZkTicketAuth{
 		Creator:               ownerAddr,
 		ObjectId:              objectID,
@@ -395,4 +410,148 @@ func TestKeeper_ZkTicketAuthQuery_UnsetIsNotAnError(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, resp2.ZkTicketAuth)
 	require.Equal(t, uint64(1), resp2.ZkTicketAuth.Revision)
+}
+
+// TestMsgServer_ZkTicketAuth_ReinstallAfterRetirementContinuesRevision
+// covers both MsgSetZkTicketAuth and MsgRetireZkTicketAuth across a
+// retire-then-reinstall cycle: RetireZkTicketAuth used to delete the only
+// trace of a record's revision, so a reinstalled record restarted at
+// revision 1 -- letting a stale request prepared against the
+// pre-retirement state (expected_revision: 0, as a first-time install
+// would use) silently apply to the unrelated replacement record. See
+// PutZkTicketAuthTombstone/GetZkTicketAuthRevision.
+func TestMsgServer_ZkTicketAuth_ReinstallAfterRetirementContinuesRevision(t *testing.T) {
+	k, authKeeper, baseCtx := setupOrbisKeeper(t)
+	ownerCtx := baseCtx.WithValue(appparams.ExtractedDIDContextKey, zkTicketAuthTestOwnerDID)
+	ownerAddr, _ := testAccountWithPubKey(t, baseCtx, authKeeper)
+
+	policyID := createACPPolicy(t, k, ownerCtx, ownerAddr, testZkTicketAuthPolicy)
+	const objectID = "kd-zk-reinstall"
+	seedKeyDerivationOwnedBy(t, k, baseCtx, objectID, policyID, zkTicketAuthTestOwnerDID)
+	registerZkTicketAuthTarget(t, k, ownerCtx, ownerAddr, policyID, "resource", objectID)
+
+	// Install, then retire at revision 1.
+	_, err := k.SetZkTicketAuth(ownerCtx, &types.MsgSetZkTicketAuth{
+		Creator:               ownerAddr,
+		ObjectId:              objectID,
+		ExpectedRevision:      0,
+		OwnerSecretCommitment: "aa",
+		SuiteId:               "groth16-bls12-381-v1",
+		VerifyingKey:          "bb",
+	})
+	require.NoError(t, err)
+	_, err = k.RetireZkTicketAuth(ownerCtx, &types.MsgRetireZkTicketAuth{
+		Creator:          ownerAddr,
+		ObjectId:         objectID,
+		ExpectedRevision: 1,
+	})
+	require.NoError(t, err)
+	require.Nil(t, k.GetZkTicketAuth(baseCtx, objectID))
+	require.Equal(t, uint64(1), k.GetZkTicketAuthRevision(baseCtx, objectID))
+
+	// A stale reinstall prepared against the pre-retirement state (as a
+	// first-time install would use) must not silently apply to the
+	// replacement record.
+	_, err = k.SetZkTicketAuth(ownerCtx, &types.MsgSetZkTicketAuth{
+		Creator:               ownerAddr,
+		ObjectId:              objectID,
+		ExpectedRevision:      0,
+		OwnerSecretCommitment: "11",
+		SuiteId:               "groth16-bls12-381-v1",
+		VerifyingKey:          "bb",
+	})
+	require.ErrorIs(t, err, types.ErrZkTicketAuthRevisionMismatch)
+	require.Nil(t, k.GetZkTicketAuth(baseCtx, objectID))
+
+	// Reinstalling against the revision it was actually retired at
+	// succeeds, and continues the counter rather than resetting to 1.
+	setResp, err := k.SetZkTicketAuth(ownerCtx, &types.MsgSetZkTicketAuth{
+		Creator:               ownerAddr,
+		ObjectId:              objectID,
+		ExpectedRevision:      1,
+		OwnerSecretCommitment: "22",
+		SuiteId:               "groth16-bls12-381-v1",
+		VerifyingKey:          "bb",
+	})
+	require.NoError(t, err)
+	require.Equal(t, uint64(2), setResp.Revision)
+	require.Equal(t, "22", k.GetZkTicketAuth(baseCtx, objectID).OwnerSecretCommitment)
+
+	// Retiring the reinstalled record against the old, pre-retirement
+	// revision fails; against its own current revision it succeeds, and
+	// the tombstone continues to track the latest revision reached.
+	_, err = k.RetireZkTicketAuth(ownerCtx, &types.MsgRetireZkTicketAuth{
+		Creator:          ownerAddr,
+		ObjectId:         objectID,
+		ExpectedRevision: 1,
+	})
+	require.ErrorIs(t, err, types.ErrZkTicketAuthRevisionMismatch)
+
+	_, err = k.RetireZkTicketAuth(ownerCtx, &types.MsgRetireZkTicketAuth{
+		Creator:          ownerAddr,
+		ObjectId:         objectID,
+		ExpectedRevision: 2,
+	})
+	require.NoError(t, err)
+	require.Nil(t, k.GetZkTicketAuth(baseCtx, objectID))
+	require.Equal(t, uint64(2), k.GetZkTicketAuthRevision(baseCtx, objectID))
+}
+
+// TestMsgServer_EnsureZkTicketAuthAuthorized_RejectsArchivedObject confirms
+// an archived object is rejected outright, for both its former owner and a
+// policy-granted update_zk_ticket_auth delegate, rather than falling
+// through to VerifyAccessRequest's permission-graph check -- which has no
+// notion of ACP object registration or archival at all, and so would
+// otherwise let a still-granted delegate bypass archival entirely.
+func TestMsgServer_EnsureZkTicketAuthAuthorized_RejectsArchivedObject(t *testing.T) {
+	const delegateDID = "did:test:zk-ticket-auth-archived-delegate"
+
+	k, authKeeper, baseCtx := setupOrbisKeeper(t)
+	ownerCtx := baseCtx.WithValue(appparams.ExtractedDIDContextKey, zkTicketAuthTestOwnerDID)
+	delegateCtx := baseCtx.WithValue(appparams.ExtractedDIDContextKey, delegateDID)
+	ownerAddr, _ := testAccountWithPubKey(t, baseCtx, authKeeper)
+	delegateAddr, _ := testAccountWithPubKey(t, baseCtx, authKeeper)
+
+	policyID := createACPPolicy(t, k, ownerCtx, ownerAddr, testZkTicketAuthPolicy)
+	const objectID = "kd-zk-archived"
+	seedKeyDerivationOwnedBy(t, k, baseCtx, objectID, policyID, zkTicketAuthTestOwnerDID)
+	registerZkTicketAuthTarget(t, k, ownerCtx, ownerAddr, policyID, "resource", objectID)
+	grantZkTicketAuthUpdater(t, k, ownerCtx, ownerAddr, policyID, "resource", objectID, delegateDID)
+
+	_, err := k.SetZkTicketAuth(ownerCtx, &types.MsgSetZkTicketAuth{
+		Creator:               ownerAddr,
+		ObjectId:              objectID,
+		ExpectedRevision:      0,
+		OwnerSecretCommitment: "aa",
+		SuiteId:               "groth16-bls12-381-v1",
+		VerifyingKey:          "bb",
+	})
+	require.NoError(t, err)
+
+	archiveZkTicketAuthTarget(t, k, ownerCtx, ownerAddr, policyID, "resource", objectID)
+
+	// The owner is rejected now that the object is archived.
+	_, err = k.SetZkTicketAuth(ownerCtx, &types.MsgSetZkTicketAuth{
+		Creator:               ownerAddr,
+		ObjectId:              objectID,
+		ExpectedRevision:      1,
+		OwnerSecretCommitment: "bb",
+		SuiteId:               "groth16-bls12-381-v1",
+		VerifyingKey:          "bb",
+	})
+	require.ErrorIs(t, err, types.ErrUnauthorizedZkTicketAuthUpdate)
+
+	// So is the delegate, despite still holding update_zk_ticket_auth on
+	// the policy's own relation graph -- the permission fallback is never
+	// reached for an archived object.
+	_, err = k.SetZkTicketAuth(delegateCtx, &types.MsgSetZkTicketAuth{
+		Creator:               delegateAddr,
+		ObjectId:              objectID,
+		ExpectedRevision:      1,
+		OwnerSecretCommitment: "cc",
+		SuiteId:               "groth16-bls12-381-v1",
+		VerifyingKey:          "bb",
+	})
+	require.ErrorIs(t, err, types.ErrUnauthorizedZkTicketAuthUpdate)
+	require.Equal(t, "aa", k.GetZkTicketAuth(baseCtx, objectID).OwnerSecretCommitment)
 }

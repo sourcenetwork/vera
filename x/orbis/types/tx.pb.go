@@ -2485,8 +2485,11 @@ func (m *MsgStoreKeyDerivationResponse) GetKeyDerivationId() string {
 }
 
 // MsgSetZkTicketAuth installs or updates the ZkTicketAuth side-record for an
-// existing KeyDerivation or Document, authorized by comparing creator
-// (resolved to a DID) against that object's own stored creator_did.
+// existing KeyDerivation or Document, authorized by requiring creator
+// (resolved to a DID) to be either the target's registered ACP owner, or an
+// actor the target's own policy_id grants update_zk_ticket_auth on
+// (resource, object_id) -- not a comparison against the object's own stored
+// creator_did.
 type MsgSetZkTicketAuth struct {
 	Creator  string `protobuf:"bytes,1,opt,name=creator,proto3" json:"creator,omitempty"`
 	ObjectId string `protobuf:"bytes,2,opt,name=object_id,json=objectId,proto3" json:"object_id,omitempty"`

@@ -30,6 +30,7 @@ const (
 	AcceptedReportExpiryKeyPrefix  = "accepted_report_expiry/"
 	NodeDemeritKeyPrefix           = "node_demerit/"
 	ZkTicketAuthKeyPrefix          = "zk_ticket_auth/"
+	ZkTicketAuthTombstoneKeyPrefix = "zk_ticket_auth_tombstone/"
 )
 
 var (

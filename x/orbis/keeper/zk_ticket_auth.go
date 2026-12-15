@@ -4,7 +4,9 @@ import (
 	"context"
 
 	"cosmossdk.io/store/prefix"
+	storetypes "cosmossdk.io/store/types"
 	"github.com/cosmos/cosmos-sdk/runtime"
+	sdk "github.com/cosmos/cosmos-sdk/types"
 
 	"github.com/sourcenetwork/vera/x/orbis/types"
 )
@@ -45,12 +47,82 @@ func (k *Keeper) DeleteZkTicketAuth(ctx context.Context, objectID string) {
 	store.Delete([]byte(objectID))
 }
 
+// PutZkTicketAuthTombstone persists object_id's last revision past a
+// RetireZkTicketAuth deletion of its main record (msg_server.go), so a
+// later SetZkTicketAuth reinstalling the same object_id continues the
+// revision counter instead of resetting to 1 -- a signed update or
+// retirement prepared against the pre-retirement revision then still fails
+// its compare-and-swap against the replacement record, rather than
+// silently matching it. Never deleted; unlike the main record, not
+// returned by GetZkTicketAuth -- it is an internal continuity marker, not
+// part of the record's own content.
+func (k *Keeper) PutZkTicketAuthTombstone(ctx context.Context, objectID string, revision uint64) {
+	storeAdapter := runtime.KVStoreAdapter(k.storeService.OpenKVStore(ctx))
+	store := prefix.NewStore(storeAdapter, types.KeyPrefix(types.ZkTicketAuthTombstoneKeyPrefix))
+	store.Set([]byte(objectID), sdk.Uint64ToBigEndian(revision))
+}
+
+// GetZkTicketAuthRevision returns object_id's revision for a
+// SetZkTicketAuth compare-and-swap: the installed record's own revision if
+// one exists, else the last revision a prior installation reached before
+// being retired (PutZkTicketAuthTombstone), else 0 for an object_id that
+// has never had a side-record installed at all.
+func (k *Keeper) GetZkTicketAuthRevision(ctx context.Context, objectID string) uint64 {
+	if existing := k.GetZkTicketAuth(ctx, objectID); existing != nil {
+		return existing.Revision
+	}
+	storeAdapter := runtime.KVStoreAdapter(k.storeService.OpenKVStore(ctx))
+	store := prefix.NewStore(storeAdapter, types.KeyPrefix(types.ZkTicketAuthTombstoneKeyPrefix))
+	bz := store.Get([]byte(objectID))
+	if bz == nil {
+		return 0
+	}
+	return sdk.BigEndianToUint64(bz)
+}
+
+// GetAllZkTicketAuths returns every installed ZK ticket-authorization
+// side-record, for genesis export.
+func (k *Keeper) GetAllZkTicketAuths(ctx context.Context) []types.ZkTicketAuth {
+	storeAdapter := runtime.KVStoreAdapter(k.storeService.OpenKVStore(ctx))
+	store := prefix.NewStore(storeAdapter, types.KeyPrefix(types.ZkTicketAuthKeyPrefix))
+	iterator := storetypes.KVStorePrefixIterator(store, []byte{})
+	defer iterator.Close()
+
+	var records []types.ZkTicketAuth
+	for ; iterator.Valid(); iterator.Next() {
+		var record types.ZkTicketAuth
+		k.cdc.MustUnmarshal(iterator.Value(), &record)
+		records = append(records, record)
+	}
+	return records
+}
+
+// GetAllZkTicketAuthTombstones returns every ZkTicketAuth tombstone
+// (PutZkTicketAuthTombstone), for genesis export -- without these, a
+// genesis round trip would silently undo the revision continuity they
+// exist to preserve for already-retired object_ids.
+func (k *Keeper) GetAllZkTicketAuthTombstones(ctx context.Context) []types.ZkTicketAuthTombstoneEntry {
+	storeAdapter := runtime.KVStoreAdapter(k.storeService.OpenKVStore(ctx))
+	store := prefix.NewStore(storeAdapter, types.KeyPrefix(types.ZkTicketAuthTombstoneKeyPrefix))
+	iterator := storetypes.KVStorePrefixIterator(store, []byte{})
+	defer iterator.Close()
+
+	var entries []types.ZkTicketAuthTombstoneEntry
+	for ; iterator.Valid(); iterator.Next() {
+		entries = append(entries, types.ZkTicketAuthTombstoneEntry{
+			ObjectId: string(iterator.Key()),
+			Revision: sdk.BigEndianToUint64(iterator.Value()),
+		})
+	}
+	return entries
+}
+
 // resolveZkTicketAuthTarget finds objectID among this module's two kinds of
 // ZK-ticket-authorizable object (KeyDerivation, Document) and returns its
-// policy_id/resource -- the identity `ensureZkTicketAuthOwner`
+// policy_id/resource -- the identity `ensureZkTicketAuthAuthorized`
 // (MsgSetZkTicketAuth/MsgRetireZkTicketAuth's own authority check, see
-// msg_server.go) looks up the ACP owner of. Returns
-// ErrZkTicketAuthTargetNotFound if objectID is neither.
+// msg_server.go) checks against. Returns ErrZkTicketAuthTargetNotFound if
+// objectID is neither.
 func (k *Keeper) resolveZkTicketAuthTarget(ctx context.Context, objectID string) (policyID string, resource string, err error) {
 	if kd := k.GetKeyDerivation(ctx, objectID); kd != nil {
 		return kd.PolicyId, kd.Resource, nil

@@ -5,12 +5,14 @@ import "fmt"
 // DefaultGenesis returns the default genesis state.
 func DefaultGenesis() *GenesisState {
 	return &GenesisState{
-		Params:              DefaultParams(),
-		Rings:               []Ring{},
-		Documents:           []Document{},
-		KeyDerivations:      []KeyDerivation{},
-		NodeDemerits:        []NodeDemeritEntry{},
-		AcceptedReportPairs: []AcceptedReportPairEntry{},
+		Params:                 DefaultParams(),
+		Rings:                  []Ring{},
+		Documents:              []Document{},
+		KeyDerivations:         []KeyDerivation{},
+		NodeDemerits:           []NodeDemeritEntry{},
+		AcceptedReportPairs:    []AcceptedReportPairEntry{},
+		ZkTicketAuths:          []ZkTicketAuth{},
+		ZkTicketAuthTombstones: []ZkTicketAuthTombstoneEntry{},
 	}
 }
 
@@ -90,6 +92,31 @@ func (gs GenesisState) Validate() error {
 			return fmt.Errorf("duplicate accepted_report_pairs entry for session_id %q", entry.SessionId)
 		}
 		seenSessionPairs[entry.SessionId] = struct{}{}
+	}
+
+	seenZkTicketAuths := map[string]struct{}{}
+	for _, record := range gs.ZkTicketAuths {
+		if record.ObjectId == "" {
+			return fmt.Errorf("zk_ticket_auths object_id cannot be empty")
+		}
+		if _, found := seenZkTicketAuths[record.ObjectId]; found {
+			return fmt.Errorf("duplicate zk_ticket_auths entry for object_id %q", record.ObjectId)
+		}
+		seenZkTicketAuths[record.ObjectId] = struct{}{}
+	}
+
+	seenZkTicketAuthTombstones := map[string]struct{}{}
+	for _, entry := range gs.ZkTicketAuthTombstones {
+		if entry.ObjectId == "" {
+			return fmt.Errorf("zk_ticket_auth_tombstones object_id cannot be empty")
+		}
+		if _, found := seenZkTicketAuths[entry.ObjectId]; found {
+			return fmt.Errorf("zk_ticket_auth_tombstones object_id %q has an active record; a tombstone is only for a retired one", entry.ObjectId)
+		}
+		if _, found := seenZkTicketAuthTombstones[entry.ObjectId]; found {
+			return fmt.Errorf("duplicate zk_ticket_auth_tombstones entry for object_id %q", entry.ObjectId)
+		}
+		seenZkTicketAuthTombstones[entry.ObjectId] = struct{}{}
 	}
 
 	return nil

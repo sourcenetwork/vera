@@ -133,6 +133,20 @@ func TestGenesisRoundTrip(t *testing.T) {
 		{ReportId: "report-1", SessionId: "session-1", ExpiresAt: 1000},
 		{ReportId: "report-2", SessionId: "session-2", ExpiresAt: 2000},
 	}
+	expectedZkTicketAuth := types.ZkTicketAuth{
+		ObjectId:               "key-derivation-1",
+		Revision:               1,
+		OwnerSecretCommitment:  "aa",
+		SuiteId:                "groth16-bls12-381-v1",
+		CircuitVersion:         1,
+		VerifyingKey:           "bb",
+		ProvingArtifactsDigest: "cc",
+		RequireAcp:             true,
+	}
+	expectedZkTicketAuthTombstone := types.ZkTicketAuthTombstoneEntry{
+		ObjectId: "document-1",
+		Revision: 3,
+	}
 
 	k.SetRing(ctx, expectedRing)
 	k.SetDocument(ctx, expectedDocument)
@@ -144,6 +158,8 @@ func TestGenesisRoundTrip(t *testing.T) {
 	for _, entry := range expectedReportPairs {
 		k.SetAcceptedReportPair(ctx, entry.ReportId, entry.SessionId, entry.ExpiresAt)
 	}
+	k.PutZkTicketAuth(ctx, expectedZkTicketAuth)
+	k.PutZkTicketAuthTombstone(ctx, expectedZkTicketAuthTombstone.ObjectId, expectedZkTicketAuthTombstone.Revision)
 
 	exported := ExportGenesis(ctx, &k)
 	require.Equal(t, types.DefaultParams(), exported.Params)
@@ -153,6 +169,8 @@ func TestGenesisRoundTrip(t *testing.T) {
 	require.ElementsMatch(t, []types.NodeInfoEntry{expectedNodeInfo}, exported.NodeInfos)
 	require.ElementsMatch(t, expectedNodeDemerits, exported.NodeDemerits)
 	require.ElementsMatch(t, expectedReportPairs, exported.AcceptedReportPairs)
+	require.ElementsMatch(t, []types.ZkTicketAuth{expectedZkTicketAuth}, exported.ZkTicketAuths)
+	require.ElementsMatch(t, []types.ZkTicketAuthTombstoneEntry{expectedZkTicketAuthTombstone}, exported.ZkTicketAuthTombstones)
 
 	importedKeeper, importedCtx := keepertestutil.OrbisKeeper(t)
 	InitGenesis(importedCtx, &importedKeeper, *exported)
@@ -170,6 +188,8 @@ func TestGenesisRoundTrip(t *testing.T) {
 		require.True(t, importedKeeper.HasAcceptedReport(importedCtx, entry.ReportId))
 		require.True(t, importedKeeper.HasAcceptedReportSession(importedCtx, entry.SessionId))
 	}
+	require.Equal(t, &expectedZkTicketAuth, importedKeeper.GetZkTicketAuth(importedCtx, expectedZkTicketAuth.ObjectId))
+	require.Equal(t, expectedZkTicketAuthTombstone.Revision, importedKeeper.GetZkTicketAuthRevision(importedCtx, expectedZkTicketAuthTombstone.ObjectId))
 
 	reexported := ExportGenesis(importedCtx, &importedKeeper)
 	require.Equal(t, exported, reexported)

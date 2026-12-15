@@ -320,15 +320,119 @@ func (x *_GenesisState_7_list) IsValid() bool {
 	return x.list != nil
 }
 
+var _ protoreflect.List = (*_GenesisState_8_list)(nil)
+
+type _GenesisState_8_list struct {
+	list *[]*ZkTicketAuth
+}
+
+func (x *_GenesisState_8_list) Len() int {
+	if x.list == nil {
+		return 0
+	}
+	return len(*x.list)
+}
+
+func (x *_GenesisState_8_list) Get(i int) protoreflect.Value {
+	return protoreflect.ValueOfMessage((*x.list)[i].ProtoReflect())
+}
+
+func (x *_GenesisState_8_list) Set(i int, value protoreflect.Value) {
+	valueUnwrapped := value.Message()
+	concreteValue := valueUnwrapped.Interface().(*ZkTicketAuth)
+	(*x.list)[i] = concreteValue
+}
+
+func (x *_GenesisState_8_list) Append(value protoreflect.Value) {
+	valueUnwrapped := value.Message()
+	concreteValue := valueUnwrapped.Interface().(*ZkTicketAuth)
+	*x.list = append(*x.list, concreteValue)
+}
+
+func (x *_GenesisState_8_list) AppendMutable() protoreflect.Value {
+	v := new(ZkTicketAuth)
+	*x.list = append(*x.list, v)
+	return protoreflect.ValueOfMessage(v.ProtoReflect())
+}
+
+func (x *_GenesisState_8_list) Truncate(n int) {
+	for i := n; i < len(*x.list); i++ {
+		(*x.list)[i] = nil
+	}
+	*x.list = (*x.list)[:n]
+}
+
+func (x *_GenesisState_8_list) NewElement() protoreflect.Value {
+	v := new(ZkTicketAuth)
+	return protoreflect.ValueOfMessage(v.ProtoReflect())
+}
+
+func (x *_GenesisState_8_list) IsValid() bool {
+	return x.list != nil
+}
+
+var _ protoreflect.List = (*_GenesisState_9_list)(nil)
+
+type _GenesisState_9_list struct {
+	list *[]*ZkTicketAuthTombstoneEntry
+}
+
+func (x *_GenesisState_9_list) Len() int {
+	if x.list == nil {
+		return 0
+	}
+	return len(*x.list)
+}
+
+func (x *_GenesisState_9_list) Get(i int) protoreflect.Value {
+	return protoreflect.ValueOfMessage((*x.list)[i].ProtoReflect())
+}
+
+func (x *_GenesisState_9_list) Set(i int, value protoreflect.Value) {
+	valueUnwrapped := value.Message()
+	concreteValue := valueUnwrapped.Interface().(*ZkTicketAuthTombstoneEntry)
+	(*x.list)[i] = concreteValue
+}
+
+func (x *_GenesisState_9_list) Append(value protoreflect.Value) {
+	valueUnwrapped := value.Message()
+	concreteValue := valueUnwrapped.Interface().(*ZkTicketAuthTombstoneEntry)
+	*x.list = append(*x.list, concreteValue)
+}
+
+func (x *_GenesisState_9_list) AppendMutable() protoreflect.Value {
+	v := new(ZkTicketAuthTombstoneEntry)
+	*x.list = append(*x.list, v)
+	return protoreflect.ValueOfMessage(v.ProtoReflect())
+}
+
+func (x *_GenesisState_9_list) Truncate(n int) {
+	for i := n; i < len(*x.list); i++ {
+		(*x.list)[i] = nil
+	}
+	*x.list = (*x.list)[:n]
+}
+
+func (x *_GenesisState_9_list) NewElement() protoreflect.Value {
+	v := new(ZkTicketAuthTombstoneEntry)
+	return protoreflect.ValueOfMessage(v.ProtoReflect())
+}
+
+func (x *_GenesisState_9_list) IsValid() bool {
+	return x.list != nil
+}
+
 var (
-	md_GenesisState                       protoreflect.MessageDescriptor
-	fd_GenesisState_params                protoreflect.FieldDescriptor
-	fd_GenesisState_rings                 protoreflect.FieldDescriptor
-	fd_GenesisState_documents             protoreflect.FieldDescriptor
-	fd_GenesisState_key_derivations       protoreflect.FieldDescriptor
-	fd_GenesisState_node_infos            protoreflect.FieldDescriptor
-	fd_GenesisState_node_demerits         protoreflect.FieldDescriptor
-	fd_GenesisState_accepted_report_pairs protoreflect.FieldDescriptor
+	md_GenesisState                           protoreflect.MessageDescriptor
+	fd_GenesisState_params                    protoreflect.FieldDescriptor
+	fd_GenesisState_rings                     protoreflect.FieldDescriptor
+	fd_GenesisState_documents                 protoreflect.FieldDescriptor
+	fd_GenesisState_key_derivations           protoreflect.FieldDescriptor
+	fd_GenesisState_node_infos                protoreflect.FieldDescriptor
+	fd_GenesisState_node_demerits             protoreflect.FieldDescriptor
+	fd_GenesisState_accepted_report_pairs     protoreflect.FieldDescriptor
+	fd_GenesisState_zk_ticket_auths           protoreflect.FieldDescriptor
+	fd_GenesisState_zk_ticket_auth_tombstones protoreflect.FieldDescriptor
 )
 
 func init() {
@@ -341,6 +445,8 @@ func init() {
 	fd_GenesisState_node_infos = md_GenesisState.Fields().ByName("node_infos")
 	fd_GenesisState_node_demerits = md_GenesisState.Fields().ByName("node_demerits")
 	fd_GenesisState_accepted_report_pairs = md_GenesisState.Fields().ByName("accepted_report_pairs")
+	fd_GenesisState_zk_ticket_auths = md_GenesisState.Fields().ByName("zk_ticket_auths")
+	fd_GenesisState_zk_ticket_auth_tombstones = md_GenesisState.Fields().ByName("zk_ticket_auth_tombstones")
 }
 
 var _ protoreflect.Message = (*fastReflection_GenesisState)(nil)
@@ -450,6 +556,18 @@ func (x *fastReflection_GenesisState) Range(f func(protoreflect.FieldDescriptor,
 			return
 		}
 	}
+	if len(x.ZkTicketAuths) != 0 {
+		value := protoreflect.ValueOfList(&_GenesisState_8_list{list: &x.ZkTicketAuths})
+		if !f(fd_GenesisState_zk_ticket_auths, value) {
+			return
+		}
+	}
+	if len(x.ZkTicketAuthTombstones) != 0 {
+		value := protoreflect.ValueOfList(&_GenesisState_9_list{list: &x.ZkTicketAuthTombstones})
+		if !f(fd_GenesisState_zk_ticket_auth_tombstones, value) {
+			return
+		}
+	}
 }
 
 // Has reports whether a field is populated.
@@ -479,6 +597,10 @@ func (x *fastReflection_GenesisState) Has(fd protoreflect.FieldDescriptor) bool 
 		return len(x.NodeDemerits) != 0
 	case "vera.orbis.GenesisState.accepted_report_pairs":
 		return len(x.AcceptedReportPairs) != 0
+	case "vera.orbis.GenesisState.zk_ticket_auths":
+		return len(x.ZkTicketAuths) != 0
+	case "vera.orbis.GenesisState.zk_ticket_auth_tombstones":
+		return len(x.ZkTicketAuthTombstones) != 0
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: vera.orbis.GenesisState"))
@@ -509,6 +631,10 @@ func (x *fastReflection_GenesisState) Clear(fd protoreflect.FieldDescriptor) {
 		x.NodeDemerits = nil
 	case "vera.orbis.GenesisState.accepted_report_pairs":
 		x.AcceptedReportPairs = nil
+	case "vera.orbis.GenesisState.zk_ticket_auths":
+		x.ZkTicketAuths = nil
+	case "vera.orbis.GenesisState.zk_ticket_auth_tombstones":
+		x.ZkTicketAuthTombstones = nil
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: vera.orbis.GenesisState"))
@@ -564,6 +690,18 @@ func (x *fastReflection_GenesisState) Get(descriptor protoreflect.FieldDescripto
 		}
 		listValue := &_GenesisState_7_list{list: &x.AcceptedReportPairs}
 		return protoreflect.ValueOfList(listValue)
+	case "vera.orbis.GenesisState.zk_ticket_auths":
+		if len(x.ZkTicketAuths) == 0 {
+			return protoreflect.ValueOfList(&_GenesisState_8_list{})
+		}
+		listValue := &_GenesisState_8_list{list: &x.ZkTicketAuths}
+		return protoreflect.ValueOfList(listValue)
+	case "vera.orbis.GenesisState.zk_ticket_auth_tombstones":
+		if len(x.ZkTicketAuthTombstones) == 0 {
+			return protoreflect.ValueOfList(&_GenesisState_9_list{})
+		}
+		listValue := &_GenesisState_9_list{list: &x.ZkTicketAuthTombstones}
+		return protoreflect.ValueOfList(listValue)
 	default:
 		if descriptor.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: vera.orbis.GenesisState"))
@@ -610,6 +748,14 @@ func (x *fastReflection_GenesisState) Set(fd protoreflect.FieldDescriptor, value
 		lv := value.List()
 		clv := lv.(*_GenesisState_7_list)
 		x.AcceptedReportPairs = *clv.list
+	case "vera.orbis.GenesisState.zk_ticket_auths":
+		lv := value.List()
+		clv := lv.(*_GenesisState_8_list)
+		x.ZkTicketAuths = *clv.list
+	case "vera.orbis.GenesisState.zk_ticket_auth_tombstones":
+		lv := value.List()
+		clv := lv.(*_GenesisState_9_list)
+		x.ZkTicketAuthTombstones = *clv.list
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: vera.orbis.GenesisState"))
@@ -671,6 +817,18 @@ func (x *fastReflection_GenesisState) Mutable(fd protoreflect.FieldDescriptor) p
 		}
 		value := &_GenesisState_7_list{list: &x.AcceptedReportPairs}
 		return protoreflect.ValueOfList(value)
+	case "vera.orbis.GenesisState.zk_ticket_auths":
+		if x.ZkTicketAuths == nil {
+			x.ZkTicketAuths = []*ZkTicketAuth{}
+		}
+		value := &_GenesisState_8_list{list: &x.ZkTicketAuths}
+		return protoreflect.ValueOfList(value)
+	case "vera.orbis.GenesisState.zk_ticket_auth_tombstones":
+		if x.ZkTicketAuthTombstones == nil {
+			x.ZkTicketAuthTombstones = []*ZkTicketAuthTombstoneEntry{}
+		}
+		value := &_GenesisState_9_list{list: &x.ZkTicketAuthTombstones}
+		return protoreflect.ValueOfList(value)
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: vera.orbis.GenesisState"))
@@ -705,6 +863,12 @@ func (x *fastReflection_GenesisState) NewField(fd protoreflect.FieldDescriptor) 
 	case "vera.orbis.GenesisState.accepted_report_pairs":
 		list := []*AcceptedReportPairEntry{}
 		return protoreflect.ValueOfList(&_GenesisState_7_list{list: &list})
+	case "vera.orbis.GenesisState.zk_ticket_auths":
+		list := []*ZkTicketAuth{}
+		return protoreflect.ValueOfList(&_GenesisState_8_list{list: &list})
+	case "vera.orbis.GenesisState.zk_ticket_auth_tombstones":
+		list := []*ZkTicketAuthTombstoneEntry{}
+		return protoreflect.ValueOfList(&_GenesisState_9_list{list: &list})
 	default:
 		if fd.IsExtension() {
 			panic(fmt.Errorf("proto3 declared messages do not support extensions: vera.orbis.GenesisState"))
@@ -814,6 +978,18 @@ func (x *fastReflection_GenesisState) ProtoMethods() *protoiface.Methods {
 				n += 1 + l + runtime.Sov(uint64(l))
 			}
 		}
+		if len(x.ZkTicketAuths) > 0 {
+			for _, e := range x.ZkTicketAuths {
+				l = options.Size(e)
+				n += 1 + l + runtime.Sov(uint64(l))
+			}
+		}
+		if len(x.ZkTicketAuthTombstones) > 0 {
+			for _, e := range x.ZkTicketAuthTombstones {
+				l = options.Size(e)
+				n += 1 + l + runtime.Sov(uint64(l))
+			}
+		}
 		if x.unknownFields != nil {
 			n += len(x.unknownFields)
 		}
@@ -842,6 +1018,38 @@ func (x *fastReflection_GenesisState) ProtoMethods() *protoiface.Methods {
 		if x.unknownFields != nil {
 			i -= len(x.unknownFields)
 			copy(dAtA[i:], x.unknownFields)
+		}
+		if len(x.ZkTicketAuthTombstones) > 0 {
+			for iNdEx := len(x.ZkTicketAuthTombstones) - 1; iNdEx >= 0; iNdEx-- {
+				encoded, err := options.Marshal(x.ZkTicketAuthTombstones[iNdEx])
+				if err != nil {
+					return protoiface.MarshalOutput{
+						NoUnkeyedLiterals: input.NoUnkeyedLiterals,
+						Buf:               input.Buf,
+					}, err
+				}
+				i -= len(encoded)
+				copy(dAtA[i:], encoded)
+				i = runtime.EncodeVarint(dAtA, i, uint64(len(encoded)))
+				i--
+				dAtA[i] = 0x4a
+			}
+		}
+		if len(x.ZkTicketAuths) > 0 {
+			for iNdEx := len(x.ZkTicketAuths) - 1; iNdEx >= 0; iNdEx-- {
+				encoded, err := options.Marshal(x.ZkTicketAuths[iNdEx])
+				if err != nil {
+					return protoiface.MarshalOutput{
+						NoUnkeyedLiterals: input.NoUnkeyedLiterals,
+						Buf:               input.Buf,
+					}, err
+				}
+				i -= len(encoded)
+				copy(dAtA[i:], encoded)
+				i = runtime.EncodeVarint(dAtA, i, uint64(len(encoded)))
+				i--
+				dAtA[i] = 0x42
+			}
 		}
 		if len(x.AcceptedReportPairs) > 0 {
 			for iNdEx := len(x.AcceptedReportPairs) - 1; iNdEx >= 0; iNdEx-- {
@@ -1239,6 +1447,74 @@ func (x *fastReflection_GenesisState) ProtoMethods() *protoiface.Methods {
 				}
 				x.AcceptedReportPairs = append(x.AcceptedReportPairs, &AcceptedReportPairEntry{})
 				if err := options.Unmarshal(dAtA[iNdEx:postIndex], x.AcceptedReportPairs[len(x.AcceptedReportPairs)-1]); err != nil {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, err
+				}
+				iNdEx = postIndex
+			case 8:
+				if wireType != 2 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field ZkTicketAuths", wireType)
+				}
+				var msglen int
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					msglen |= int(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				if msglen < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				postIndex := iNdEx + msglen
+				if postIndex < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				if postIndex > l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				x.ZkTicketAuths = append(x.ZkTicketAuths, &ZkTicketAuth{})
+				if err := options.Unmarshal(dAtA[iNdEx:postIndex], x.ZkTicketAuths[len(x.ZkTicketAuths)-1]); err != nil {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, err
+				}
+				iNdEx = postIndex
+			case 9:
+				if wireType != 2 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field ZkTicketAuthTombstones", wireType)
+				}
+				var msglen int
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					msglen |= int(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				if msglen < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				postIndex := iNdEx + msglen
+				if postIndex < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				if postIndex > l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				x.ZkTicketAuthTombstones = append(x.ZkTicketAuthTombstones, &ZkTicketAuthTombstoneEntry{})
+				if err := options.Unmarshal(dAtA[iNdEx:postIndex], x.ZkTicketAuthTombstones[len(x.ZkTicketAuthTombstones)-1]); err != nil {
 					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, err
 				}
 				iNdEx = postIndex
@@ -2389,6 +2665,474 @@ func (x *fastReflection_AcceptedReportPairEntry) ProtoMethods() *protoiface.Meth
 	}
 }
 
+var (
+	md_ZkTicketAuthTombstoneEntry           protoreflect.MessageDescriptor
+	fd_ZkTicketAuthTombstoneEntry_object_id protoreflect.FieldDescriptor
+	fd_ZkTicketAuthTombstoneEntry_revision  protoreflect.FieldDescriptor
+)
+
+func init() {
+	file_vera_orbis_genesis_proto_init()
+	md_ZkTicketAuthTombstoneEntry = File_vera_orbis_genesis_proto.Messages().ByName("ZkTicketAuthTombstoneEntry")
+	fd_ZkTicketAuthTombstoneEntry_object_id = md_ZkTicketAuthTombstoneEntry.Fields().ByName("object_id")
+	fd_ZkTicketAuthTombstoneEntry_revision = md_ZkTicketAuthTombstoneEntry.Fields().ByName("revision")
+}
+
+var _ protoreflect.Message = (*fastReflection_ZkTicketAuthTombstoneEntry)(nil)
+
+type fastReflection_ZkTicketAuthTombstoneEntry ZkTicketAuthTombstoneEntry
+
+func (x *ZkTicketAuthTombstoneEntry) ProtoReflect() protoreflect.Message {
+	return (*fastReflection_ZkTicketAuthTombstoneEntry)(x)
+}
+
+func (x *ZkTicketAuthTombstoneEntry) slowProtoReflect() protoreflect.Message {
+	mi := &file_vera_orbis_genesis_proto_msgTypes[3]
+	if protoimpl.UnsafeEnabled && x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+var _fastReflection_ZkTicketAuthTombstoneEntry_messageType fastReflection_ZkTicketAuthTombstoneEntry_messageType
+var _ protoreflect.MessageType = fastReflection_ZkTicketAuthTombstoneEntry_messageType{}
+
+type fastReflection_ZkTicketAuthTombstoneEntry_messageType struct{}
+
+func (x fastReflection_ZkTicketAuthTombstoneEntry_messageType) Zero() protoreflect.Message {
+	return (*fastReflection_ZkTicketAuthTombstoneEntry)(nil)
+}
+func (x fastReflection_ZkTicketAuthTombstoneEntry_messageType) New() protoreflect.Message {
+	return new(fastReflection_ZkTicketAuthTombstoneEntry)
+}
+func (x fastReflection_ZkTicketAuthTombstoneEntry_messageType) Descriptor() protoreflect.MessageDescriptor {
+	return md_ZkTicketAuthTombstoneEntry
+}
+
+// Descriptor returns message descriptor, which contains only the protobuf
+// type information for the message.
+func (x *fastReflection_ZkTicketAuthTombstoneEntry) Descriptor() protoreflect.MessageDescriptor {
+	return md_ZkTicketAuthTombstoneEntry
+}
+
+// Type returns the message type, which encapsulates both Go and protobuf
+// type information. If the Go type information is not needed,
+// it is recommended that the message descriptor be used instead.
+func (x *fastReflection_ZkTicketAuthTombstoneEntry) Type() protoreflect.MessageType {
+	return _fastReflection_ZkTicketAuthTombstoneEntry_messageType
+}
+
+// New returns a newly allocated and mutable empty message.
+func (x *fastReflection_ZkTicketAuthTombstoneEntry) New() protoreflect.Message {
+	return new(fastReflection_ZkTicketAuthTombstoneEntry)
+}
+
+// Interface unwraps the message reflection interface and
+// returns the underlying ProtoMessage interface.
+func (x *fastReflection_ZkTicketAuthTombstoneEntry) Interface() protoreflect.ProtoMessage {
+	return (*ZkTicketAuthTombstoneEntry)(x)
+}
+
+// Range iterates over every populated field in an undefined order,
+// calling f for each field descriptor and value encountered.
+// Range returns immediately if f returns false.
+// While iterating, mutating operations may only be performed
+// on the current field descriptor.
+func (x *fastReflection_ZkTicketAuthTombstoneEntry) Range(f func(protoreflect.FieldDescriptor, protoreflect.Value) bool) {
+	if x.ObjectId != "" {
+		value := protoreflect.ValueOfString(x.ObjectId)
+		if !f(fd_ZkTicketAuthTombstoneEntry_object_id, value) {
+			return
+		}
+	}
+	if x.Revision != uint64(0) {
+		value := protoreflect.ValueOfUint64(x.Revision)
+		if !f(fd_ZkTicketAuthTombstoneEntry_revision, value) {
+			return
+		}
+	}
+}
+
+// Has reports whether a field is populated.
+//
+// Some fields have the property of nullability where it is possible to
+// distinguish between the default value of a field and whether the field
+// was explicitly populated with the default value. Singular message fields,
+// member fields of a oneof, and proto2 scalar fields are nullable. Such
+// fields are populated only if explicitly set.
+//
+// In other cases (aside from the nullable cases above),
+// a proto3 scalar field is populated if it contains a non-zero value, and
+// a repeated field is populated if it is non-empty.
+func (x *fastReflection_ZkTicketAuthTombstoneEntry) Has(fd protoreflect.FieldDescriptor) bool {
+	switch fd.FullName() {
+	case "vera.orbis.ZkTicketAuthTombstoneEntry.object_id":
+		return x.ObjectId != ""
+	case "vera.orbis.ZkTicketAuthTombstoneEntry.revision":
+		return x.Revision != uint64(0)
+	default:
+		if fd.IsExtension() {
+			panic(fmt.Errorf("proto3 declared messages do not support extensions: vera.orbis.ZkTicketAuthTombstoneEntry"))
+		}
+		panic(fmt.Errorf("message vera.orbis.ZkTicketAuthTombstoneEntry does not contain field %s", fd.FullName()))
+	}
+}
+
+// Clear clears the field such that a subsequent Has call reports false.
+//
+// Clearing an extension field clears both the extension type and value
+// associated with the given field number.
+//
+// Clear is a mutating operation and unsafe for concurrent use.
+func (x *fastReflection_ZkTicketAuthTombstoneEntry) Clear(fd protoreflect.FieldDescriptor) {
+	switch fd.FullName() {
+	case "vera.orbis.ZkTicketAuthTombstoneEntry.object_id":
+		x.ObjectId = ""
+	case "vera.orbis.ZkTicketAuthTombstoneEntry.revision":
+		x.Revision = uint64(0)
+	default:
+		if fd.IsExtension() {
+			panic(fmt.Errorf("proto3 declared messages do not support extensions: vera.orbis.ZkTicketAuthTombstoneEntry"))
+		}
+		panic(fmt.Errorf("message vera.orbis.ZkTicketAuthTombstoneEntry does not contain field %s", fd.FullName()))
+	}
+}
+
+// Get retrieves the value for a field.
+//
+// For unpopulated scalars, it returns the default value, where
+// the default value of a bytes scalar is guaranteed to be a copy.
+// For unpopulated composite types, it returns an empty, read-only view
+// of the value; to obtain a mutable reference, use Mutable.
+func (x *fastReflection_ZkTicketAuthTombstoneEntry) Get(descriptor protoreflect.FieldDescriptor) protoreflect.Value {
+	switch descriptor.FullName() {
+	case "vera.orbis.ZkTicketAuthTombstoneEntry.object_id":
+		value := x.ObjectId
+		return protoreflect.ValueOfString(value)
+	case "vera.orbis.ZkTicketAuthTombstoneEntry.revision":
+		value := x.Revision
+		return protoreflect.ValueOfUint64(value)
+	default:
+		if descriptor.IsExtension() {
+			panic(fmt.Errorf("proto3 declared messages do not support extensions: vera.orbis.ZkTicketAuthTombstoneEntry"))
+		}
+		panic(fmt.Errorf("message vera.orbis.ZkTicketAuthTombstoneEntry does not contain field %s", descriptor.FullName()))
+	}
+}
+
+// Set stores the value for a field.
+//
+// For a field belonging to a oneof, it implicitly clears any other field
+// that may be currently set within the same oneof.
+// For extension fields, it implicitly stores the provided ExtensionType.
+// When setting a composite type, it is unspecified whether the stored value
+// aliases the source's memory in any way. If the composite value is an
+// empty, read-only value, then it panics.
+//
+// Set is a mutating operation and unsafe for concurrent use.
+func (x *fastReflection_ZkTicketAuthTombstoneEntry) Set(fd protoreflect.FieldDescriptor, value protoreflect.Value) {
+	switch fd.FullName() {
+	case "vera.orbis.ZkTicketAuthTombstoneEntry.object_id":
+		x.ObjectId = value.Interface().(string)
+	case "vera.orbis.ZkTicketAuthTombstoneEntry.revision":
+		x.Revision = value.Uint()
+	default:
+		if fd.IsExtension() {
+			panic(fmt.Errorf("proto3 declared messages do not support extensions: vera.orbis.ZkTicketAuthTombstoneEntry"))
+		}
+		panic(fmt.Errorf("message vera.orbis.ZkTicketAuthTombstoneEntry does not contain field %s", fd.FullName()))
+	}
+}
+
+// Mutable returns a mutable reference to a composite type.
+//
+// If the field is unpopulated, it may allocate a composite value.
+// For a field belonging to a oneof, it implicitly clears any other field
+// that may be currently set within the same oneof.
+// For extension fields, it implicitly stores the provided ExtensionType
+// if not already stored.
+// It panics if the field does not contain a composite type.
+//
+// Mutable is a mutating operation and unsafe for concurrent use.
+func (x *fastReflection_ZkTicketAuthTombstoneEntry) Mutable(fd protoreflect.FieldDescriptor) protoreflect.Value {
+	switch fd.FullName() {
+	case "vera.orbis.ZkTicketAuthTombstoneEntry.object_id":
+		panic(fmt.Errorf("field object_id of message vera.orbis.ZkTicketAuthTombstoneEntry is not mutable"))
+	case "vera.orbis.ZkTicketAuthTombstoneEntry.revision":
+		panic(fmt.Errorf("field revision of message vera.orbis.ZkTicketAuthTombstoneEntry is not mutable"))
+	default:
+		if fd.IsExtension() {
+			panic(fmt.Errorf("proto3 declared messages do not support extensions: vera.orbis.ZkTicketAuthTombstoneEntry"))
+		}
+		panic(fmt.Errorf("message vera.orbis.ZkTicketAuthTombstoneEntry does not contain field %s", fd.FullName()))
+	}
+}
+
+// NewField returns a new value that is assignable to the field
+// for the given descriptor. For scalars, this returns the default value.
+// For lists, maps, and messages, this returns a new, empty, mutable value.
+func (x *fastReflection_ZkTicketAuthTombstoneEntry) NewField(fd protoreflect.FieldDescriptor) protoreflect.Value {
+	switch fd.FullName() {
+	case "vera.orbis.ZkTicketAuthTombstoneEntry.object_id":
+		return protoreflect.ValueOfString("")
+	case "vera.orbis.ZkTicketAuthTombstoneEntry.revision":
+		return protoreflect.ValueOfUint64(uint64(0))
+	default:
+		if fd.IsExtension() {
+			panic(fmt.Errorf("proto3 declared messages do not support extensions: vera.orbis.ZkTicketAuthTombstoneEntry"))
+		}
+		panic(fmt.Errorf("message vera.orbis.ZkTicketAuthTombstoneEntry does not contain field %s", fd.FullName()))
+	}
+}
+
+// WhichOneof reports which field within the oneof is populated,
+// returning nil if none are populated.
+// It panics if the oneof descriptor does not belong to this message.
+func (x *fastReflection_ZkTicketAuthTombstoneEntry) WhichOneof(d protoreflect.OneofDescriptor) protoreflect.FieldDescriptor {
+	switch d.FullName() {
+	default:
+		panic(fmt.Errorf("%s is not a oneof field in vera.orbis.ZkTicketAuthTombstoneEntry", d.FullName()))
+	}
+	panic("unreachable")
+}
+
+// GetUnknown retrieves the entire list of unknown fields.
+// The caller may only mutate the contents of the RawFields
+// if the mutated bytes are stored back into the message with SetUnknown.
+func (x *fastReflection_ZkTicketAuthTombstoneEntry) GetUnknown() protoreflect.RawFields {
+	return x.unknownFields
+}
+
+// SetUnknown stores an entire list of unknown fields.
+// The raw fields must be syntactically valid according to the wire format.
+// An implementation may panic if this is not the case.
+// Once stored, the caller must not mutate the content of the RawFields.
+// An empty RawFields may be passed to clear the fields.
+//
+// SetUnknown is a mutating operation and unsafe for concurrent use.
+func (x *fastReflection_ZkTicketAuthTombstoneEntry) SetUnknown(fields protoreflect.RawFields) {
+	x.unknownFields = fields
+}
+
+// IsValid reports whether the message is valid.
+//
+// An invalid message is an empty, read-only value.
+//
+// An invalid message often corresponds to a nil pointer of the concrete
+// message type, but the details are implementation dependent.
+// Validity is not part of the protobuf data model, and may not
+// be preserved in marshaling or other operations.
+func (x *fastReflection_ZkTicketAuthTombstoneEntry) IsValid() bool {
+	return x != nil
+}
+
+// ProtoMethods returns optional fastReflectionFeature-path implementations of various operations.
+// This method may return nil.
+//
+// The returned methods type is identical to
+// "google.golang.org/protobuf/runtime/protoiface".Methods.
+// Consult the protoiface package documentation for details.
+func (x *fastReflection_ZkTicketAuthTombstoneEntry) ProtoMethods() *protoiface.Methods {
+	size := func(input protoiface.SizeInput) protoiface.SizeOutput {
+		x := input.Message.Interface().(*ZkTicketAuthTombstoneEntry)
+		if x == nil {
+			return protoiface.SizeOutput{
+				NoUnkeyedLiterals: input.NoUnkeyedLiterals,
+				Size:              0,
+			}
+		}
+		options := runtime.SizeInputToOptions(input)
+		_ = options
+		var n int
+		var l int
+		_ = l
+		l = len(x.ObjectId)
+		if l > 0 {
+			n += 1 + l + runtime.Sov(uint64(l))
+		}
+		if x.Revision != 0 {
+			n += 1 + runtime.Sov(uint64(x.Revision))
+		}
+		if x.unknownFields != nil {
+			n += len(x.unknownFields)
+		}
+		return protoiface.SizeOutput{
+			NoUnkeyedLiterals: input.NoUnkeyedLiterals,
+			Size:              n,
+		}
+	}
+
+	marshal := func(input protoiface.MarshalInput) (protoiface.MarshalOutput, error) {
+		x := input.Message.Interface().(*ZkTicketAuthTombstoneEntry)
+		if x == nil {
+			return protoiface.MarshalOutput{
+				NoUnkeyedLiterals: input.NoUnkeyedLiterals,
+				Buf:               input.Buf,
+			}, nil
+		}
+		options := runtime.MarshalInputToOptions(input)
+		_ = options
+		size := options.Size(x)
+		dAtA := make([]byte, size)
+		i := len(dAtA)
+		_ = i
+		var l int
+		_ = l
+		if x.unknownFields != nil {
+			i -= len(x.unknownFields)
+			copy(dAtA[i:], x.unknownFields)
+		}
+		if x.Revision != 0 {
+			i = runtime.EncodeVarint(dAtA, i, uint64(x.Revision))
+			i--
+			dAtA[i] = 0x10
+		}
+		if len(x.ObjectId) > 0 {
+			i -= len(x.ObjectId)
+			copy(dAtA[i:], x.ObjectId)
+			i = runtime.EncodeVarint(dAtA, i, uint64(len(x.ObjectId)))
+			i--
+			dAtA[i] = 0xa
+		}
+		if input.Buf != nil {
+			input.Buf = append(input.Buf, dAtA...)
+		} else {
+			input.Buf = dAtA
+		}
+		return protoiface.MarshalOutput{
+			NoUnkeyedLiterals: input.NoUnkeyedLiterals,
+			Buf:               input.Buf,
+		}, nil
+	}
+	unmarshal := func(input protoiface.UnmarshalInput) (protoiface.UnmarshalOutput, error) {
+		x := input.Message.Interface().(*ZkTicketAuthTombstoneEntry)
+		if x == nil {
+			return protoiface.UnmarshalOutput{
+				NoUnkeyedLiterals: input.NoUnkeyedLiterals,
+				Flags:             input.Flags,
+			}, nil
+		}
+		options := runtime.UnmarshalInputToOptions(input)
+		_ = options
+		dAtA := input.Buf
+		l := len(dAtA)
+		iNdEx := 0
+		for iNdEx < l {
+			preIndex := iNdEx
+			var wire uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+				}
+				if iNdEx >= l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				wire |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			fieldNum := int32(wire >> 3)
+			wireType := int(wire & 0x7)
+			if wireType == 4 {
+				return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: ZkTicketAuthTombstoneEntry: wiretype end group for non-group")
+			}
+			if fieldNum <= 0 {
+				return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: ZkTicketAuthTombstoneEntry: illegal tag %d (wire type %d)", fieldNum, wire)
+			}
+			switch fieldNum {
+			case 1:
+				if wireType != 2 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field ObjectId", wireType)
+				}
+				var stringLen uint64
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					stringLen |= uint64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+				intStringLen := int(stringLen)
+				if intStringLen < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				postIndex := iNdEx + intStringLen
+				if postIndex < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				if postIndex > l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				x.ObjectId = string(dAtA[iNdEx:postIndex])
+				iNdEx = postIndex
+			case 2:
+				if wireType != 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, fmt.Errorf("proto: wrong wireType = %d for field Revision", wireType)
+				}
+				x.Revision = 0
+				for shift := uint(0); ; shift += 7 {
+					if shift >= 64 {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrIntOverflow
+					}
+					if iNdEx >= l {
+						return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+					}
+					b := dAtA[iNdEx]
+					iNdEx++
+					x.Revision |= uint64(b&0x7F) << shift
+					if b < 0x80 {
+						break
+					}
+				}
+			default:
+				iNdEx = preIndex
+				skippy, err := runtime.Skip(dAtA[iNdEx:])
+				if err != nil {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, err
+				}
+				if (skippy < 0) || (iNdEx+skippy) < 0 {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, runtime.ErrInvalidLength
+				}
+				if (iNdEx + skippy) > l {
+					return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+				}
+				if !options.DiscardUnknown {
+					x.unknownFields = append(x.unknownFields, dAtA[iNdEx:iNdEx+skippy]...)
+				}
+				iNdEx += skippy
+			}
+		}
+
+		if iNdEx > l {
+			return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, io.ErrUnexpectedEOF
+		}
+		return protoiface.UnmarshalOutput{NoUnkeyedLiterals: input.NoUnkeyedLiterals, Flags: input.Flags}, nil
+	}
+	return &protoiface.Methods{
+		NoUnkeyedLiterals: struct{}{},
+		Flags:             protoiface.SupportMarshalDeterministic | protoiface.SupportUnmarshalDiscardUnknown,
+		Size:              size,
+		Marshal:           marshal,
+		Unmarshal:         unmarshal,
+		Merge:             nil,
+		CheckInitialized:  nil,
+	}
+}
+
 // Code generated by protoc-gen-go. DO NOT EDIT.
 // versions:
 // 	protoc-gen-go v1.27.0
@@ -2408,13 +3152,15 @@ type GenesisState struct {
 	sizeCache     protoimpl.SizeCache
 	unknownFields protoimpl.UnknownFields
 
-	Params              *Params                    `protobuf:"bytes,1,opt,name=params,proto3" json:"params,omitempty"`
-	Rings               []*Ring                    `protobuf:"bytes,2,rep,name=rings,proto3" json:"rings,omitempty"`
-	Documents           []*Document                `protobuf:"bytes,3,rep,name=documents,proto3" json:"documents,omitempty"`
-	KeyDerivations      []*KeyDerivation           `protobuf:"bytes,4,rep,name=key_derivations,json=keyDerivations,proto3" json:"key_derivations,omitempty"`
-	NodeInfos           []*NodeInfoEntry           `protobuf:"bytes,5,rep,name=node_infos,json=nodeInfos,proto3" json:"node_infos,omitempty"`
-	NodeDemerits        []*NodeDemeritEntry        `protobuf:"bytes,6,rep,name=node_demerits,json=nodeDemerits,proto3" json:"node_demerits,omitempty"`
-	AcceptedReportPairs []*AcceptedReportPairEntry `protobuf:"bytes,7,rep,name=accepted_report_pairs,json=acceptedReportPairs,proto3" json:"accepted_report_pairs,omitempty"`
+	Params                 *Params                       `protobuf:"bytes,1,opt,name=params,proto3" json:"params,omitempty"`
+	Rings                  []*Ring                       `protobuf:"bytes,2,rep,name=rings,proto3" json:"rings,omitempty"`
+	Documents              []*Document                   `protobuf:"bytes,3,rep,name=documents,proto3" json:"documents,omitempty"`
+	KeyDerivations         []*KeyDerivation              `protobuf:"bytes,4,rep,name=key_derivations,json=keyDerivations,proto3" json:"key_derivations,omitempty"`
+	NodeInfos              []*NodeInfoEntry              `protobuf:"bytes,5,rep,name=node_infos,json=nodeInfos,proto3" json:"node_infos,omitempty"`
+	NodeDemerits           []*NodeDemeritEntry           `protobuf:"bytes,6,rep,name=node_demerits,json=nodeDemerits,proto3" json:"node_demerits,omitempty"`
+	AcceptedReportPairs    []*AcceptedReportPairEntry    `protobuf:"bytes,7,rep,name=accepted_report_pairs,json=acceptedReportPairs,proto3" json:"accepted_report_pairs,omitempty"`
+	ZkTicketAuths          []*ZkTicketAuth               `protobuf:"bytes,8,rep,name=zk_ticket_auths,json=zkTicketAuths,proto3" json:"zk_ticket_auths,omitempty"`
+	ZkTicketAuthTombstones []*ZkTicketAuthTombstoneEntry `protobuf:"bytes,9,rep,name=zk_ticket_auth_tombstones,json=zkTicketAuthTombstones,proto3" json:"zk_ticket_auth_tombstones,omitempty"`
 }
 
 func (x *GenesisState) Reset() {
@@ -2482,6 +3228,20 @@ func (x *GenesisState) GetNodeDemerits() []*NodeDemeritEntry {
 func (x *GenesisState) GetAcceptedReportPairs() []*AcceptedReportPairEntry {
 	if x != nil {
 		return x.AcceptedReportPairs
+	}
+	return nil
+}
+
+func (x *GenesisState) GetZkTicketAuths() []*ZkTicketAuth {
+	if x != nil {
+		return x.ZkTicketAuths
+	}
+	return nil
+}
+
+func (x *GenesisState) GetZkTicketAuthTombstones() []*ZkTicketAuthTombstoneEntry {
+	if x != nil {
+		return x.ZkTicketAuthTombstones
 	}
 	return nil
 }
@@ -2598,6 +3358,53 @@ func (x *AcceptedReportPairEntry) GetExpiresAt() uint64 {
 	return 0
 }
 
+// ZkTicketAuthTombstoneEntry records the last revision a since-retired
+// ZkTicketAuth record reached, for an object_id with no currently
+// installed record -- see PutZkTicketAuthTombstone in
+// x/orbis/keeper/zk_ticket_auth.go.
+type ZkTicketAuthTombstoneEntry struct {
+	state         protoimpl.MessageState
+	sizeCache     protoimpl.SizeCache
+	unknownFields protoimpl.UnknownFields
+
+	ObjectId string `protobuf:"bytes,1,opt,name=object_id,json=objectId,proto3" json:"object_id,omitempty"`
+	Revision uint64 `protobuf:"varint,2,opt,name=revision,proto3" json:"revision,omitempty"`
+}
+
+func (x *ZkTicketAuthTombstoneEntry) Reset() {
+	*x = ZkTicketAuthTombstoneEntry{}
+	if protoimpl.UnsafeEnabled {
+		mi := &file_vera_orbis_genesis_proto_msgTypes[3]
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		ms.StoreMessageInfo(mi)
+	}
+}
+
+func (x *ZkTicketAuthTombstoneEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ZkTicketAuthTombstoneEntry) ProtoMessage() {}
+
+// Deprecated: Use ZkTicketAuthTombstoneEntry.ProtoReflect.Descriptor instead.
+func (*ZkTicketAuthTombstoneEntry) Descriptor() ([]byte, []int) {
+	return file_vera_orbis_genesis_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *ZkTicketAuthTombstoneEntry) GetObjectId() string {
+	if x != nil {
+		return x.ObjectId
+	}
+	return ""
+}
+
+func (x *ZkTicketAuthTombstoneEntry) GetRevision() uint64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
 var File_vera_orbis_genesis_proto protoreflect.FileDescriptor
 
 var file_vera_orbis_genesis_proto_rawDesc = []byte{
@@ -2614,64 +3421,83 @@ var file_vera_orbis_genesis_proto_rawDesc = []byte{
 	0x6f, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x1a, 0x17, 0x76, 0x65, 0x72, 0x61, 0x2f, 0x6f, 0x72,
 	0x62, 0x69, 0x73, 0x2f, 0x70, 0x61, 0x72, 0x61, 0x6d, 0x73, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f,
 	0x1a, 0x15, 0x76, 0x65, 0x72, 0x61, 0x2f, 0x6f, 0x72, 0x62, 0x69, 0x73, 0x2f, 0x72, 0x69, 0x6e,
-	0x67, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x22, 0xfd, 0x03, 0x0a, 0x0c, 0x47, 0x65, 0x6e, 0x65,
-	0x73, 0x69, 0x73, 0x53, 0x74, 0x61, 0x74, 0x65, 0x12, 0x35, 0x0a, 0x06, 0x70, 0x61, 0x72, 0x61,
-	0x6d, 0x73, 0x18, 0x01, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x12, 0x2e, 0x76, 0x65, 0x72, 0x61, 0x2e,
-	0x6f, 0x72, 0x62, 0x69, 0x73, 0x2e, 0x50, 0x61, 0x72, 0x61, 0x6d, 0x73, 0x42, 0x09, 0xc8, 0xde,
-	0x1f, 0x00, 0xa8, 0xe7, 0xb0, 0x2a, 0x01, 0x52, 0x06, 0x70, 0x61, 0x72, 0x61, 0x6d, 0x73, 0x12,
-	0x31, 0x0a, 0x05, 0x72, 0x69, 0x6e, 0x67, 0x73, 0x18, 0x02, 0x20, 0x03, 0x28, 0x0b, 0x32, 0x10,
-	0x2e, 0x76, 0x65, 0x72, 0x61, 0x2e, 0x6f, 0x72, 0x62, 0x69, 0x73, 0x2e, 0x52, 0x69, 0x6e, 0x67,
-	0x42, 0x09, 0xc8, 0xde, 0x1f, 0x00, 0xa8, 0xe7, 0xb0, 0x2a, 0x01, 0x52, 0x05, 0x72, 0x69, 0x6e,
-	0x67, 0x73, 0x12, 0x3d, 0x0a, 0x09, 0x64, 0x6f, 0x63, 0x75, 0x6d, 0x65, 0x6e, 0x74, 0x73, 0x18,
-	0x03, 0x20, 0x03, 0x28, 0x0b, 0x32, 0x14, 0x2e, 0x76, 0x65, 0x72, 0x61, 0x2e, 0x6f, 0x72, 0x62,
-	0x69, 0x73, 0x2e, 0x44, 0x6f, 0x63, 0x75, 0x6d, 0x65, 0x6e, 0x74, 0x42, 0x09, 0xc8, 0xde, 0x1f,
-	0x00, 0xa8, 0xe7, 0xb0, 0x2a, 0x01, 0x52, 0x09, 0x64, 0x6f, 0x63, 0x75, 0x6d, 0x65, 0x6e, 0x74,
-	0x73, 0x12, 0x4d, 0x0a, 0x0f, 0x6b, 0x65, 0x79, 0x5f, 0x64, 0x65, 0x72, 0x69, 0x76, 0x61, 0x74,
-	0x69, 0x6f, 0x6e, 0x73, 0x18, 0x04, 0x20, 0x03, 0x28, 0x0b, 0x32, 0x19, 0x2e, 0x76, 0x65, 0x72,
-	0x61, 0x2e, 0x6f, 0x72, 0x62, 0x69, 0x73, 0x2e, 0x4b, 0x65, 0x79, 0x44, 0x65, 0x72, 0x69, 0x76,
-	0x61, 0x74, 0x69, 0x6f, 0x6e, 0x42, 0x09, 0xc8, 0xde, 0x1f, 0x00, 0xa8, 0xe7, 0xb0, 0x2a, 0x01,
-	0x52, 0x0e, 0x6b, 0x65, 0x79, 0x44, 0x65, 0x72, 0x69, 0x76, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x73,
-	0x12, 0x43, 0x0a, 0x0a, 0x6e, 0x6f, 0x64, 0x65, 0x5f, 0x69, 0x6e, 0x66, 0x6f, 0x73, 0x18, 0x05,
-	0x20, 0x03, 0x28, 0x0b, 0x32, 0x19, 0x2e, 0x76, 0x65, 0x72, 0x61, 0x2e, 0x6f, 0x72, 0x62, 0x69,
-	0x73, 0x2e, 0x4e, 0x6f, 0x64, 0x65, 0x49, 0x6e, 0x66, 0x6f, 0x45, 0x6e, 0x74, 0x72, 0x79, 0x42,
-	0x09, 0xc8, 0xde, 0x1f, 0x00, 0xa8, 0xe7, 0xb0, 0x2a, 0x01, 0x52, 0x09, 0x6e, 0x6f, 0x64, 0x65,
-	0x49, 0x6e, 0x66, 0x6f, 0x73, 0x12, 0x4c, 0x0a, 0x0d, 0x6e, 0x6f, 0x64, 0x65, 0x5f, 0x64, 0x65,
-	0x6d, 0x65, 0x72, 0x69, 0x74, 0x73, 0x18, 0x06, 0x20, 0x03, 0x28, 0x0b, 0x32, 0x1c, 0x2e, 0x76,
-	0x65, 0x72, 0x61, 0x2e, 0x6f, 0x72, 0x62, 0x69, 0x73, 0x2e, 0x4e, 0x6f, 0x64, 0x65, 0x44, 0x65,
-	0x6d, 0x65, 0x72, 0x69, 0x74, 0x45, 0x6e, 0x74, 0x72, 0x79, 0x42, 0x09, 0xc8, 0xde, 0x1f, 0x00,
-	0xa8, 0xe7, 0xb0, 0x2a, 0x01, 0x52, 0x0c, 0x6e, 0x6f, 0x64, 0x65, 0x44, 0x65, 0x6d, 0x65, 0x72,
-	0x69, 0x74, 0x73, 0x12, 0x62, 0x0a, 0x15, 0x61, 0x63, 0x63, 0x65, 0x70, 0x74, 0x65, 0x64, 0x5f,
-	0x72, 0x65, 0x70, 0x6f, 0x72, 0x74, 0x5f, 0x70, 0x61, 0x69, 0x72, 0x73, 0x18, 0x07, 0x20, 0x03,
-	0x28, 0x0b, 0x32, 0x23, 0x2e, 0x76, 0x65, 0x72, 0x61, 0x2e, 0x6f, 0x72, 0x62, 0x69, 0x73, 0x2e,
-	0x41, 0x63, 0x63, 0x65, 0x70, 0x74, 0x65, 0x64, 0x52, 0x65, 0x70, 0x6f, 0x72, 0x74, 0x50, 0x61,
-	0x69, 0x72, 0x45, 0x6e, 0x74, 0x72, 0x79, 0x42, 0x09, 0xc8, 0xde, 0x1f, 0x00, 0xa8, 0xe7, 0xb0,
-	0x2a, 0x01, 0x52, 0x13, 0x61, 0x63, 0x63, 0x65, 0x70, 0x74, 0x65, 0x64, 0x52, 0x65, 0x70, 0x6f,
-	0x72, 0x74, 0x50, 0x61, 0x69, 0x72, 0x73, 0x22, 0x8a, 0x01, 0x0a, 0x10, 0x4e, 0x6f, 0x64, 0x65,
-	0x44, 0x65, 0x6d, 0x65, 0x72, 0x69, 0x74, 0x45, 0x6e, 0x74, 0x72, 0x79, 0x12, 0x17, 0x0a, 0x07,
-	0x72, 0x69, 0x6e, 0x67, 0x5f, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x52, 0x06, 0x72,
-	0x69, 0x6e, 0x67, 0x49, 0x64, 0x12, 0x19, 0x0a, 0x08, 0x6e, 0x6f, 0x64, 0x65, 0x5f, 0x6b, 0x65,
-	0x79, 0x18, 0x02, 0x20, 0x01, 0x28, 0x09, 0x52, 0x07, 0x6e, 0x6f, 0x64, 0x65, 0x4b, 0x65, 0x79,
-	0x12, 0x16, 0x0a, 0x06, 0x70, 0x6f, 0x69, 0x6e, 0x74, 0x73, 0x18, 0x03, 0x20, 0x01, 0x28, 0x04,
-	0x52, 0x06, 0x70, 0x6f, 0x69, 0x6e, 0x74, 0x73, 0x12, 0x2a, 0x0a, 0x11, 0x77, 0x69, 0x6e, 0x64,
-	0x6f, 0x77, 0x5f, 0x73, 0x74, 0x61, 0x72, 0x74, 0x65, 0x64, 0x5f, 0x61, 0x74, 0x18, 0x04, 0x20,
-	0x01, 0x28, 0x04, 0x52, 0x0f, 0x77, 0x69, 0x6e, 0x64, 0x6f, 0x77, 0x53, 0x74, 0x61, 0x72, 0x74,
-	0x65, 0x64, 0x41, 0x74, 0x22, 0x74, 0x0a, 0x17, 0x41, 0x63, 0x63, 0x65, 0x70, 0x74, 0x65, 0x64,
-	0x52, 0x65, 0x70, 0x6f, 0x72, 0x74, 0x50, 0x61, 0x69, 0x72, 0x45, 0x6e, 0x74, 0x72, 0x79, 0x12,
-	0x1b, 0x0a, 0x09, 0x72, 0x65, 0x70, 0x6f, 0x72, 0x74, 0x5f, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01,
-	0x28, 0x09, 0x52, 0x08, 0x72, 0x65, 0x70, 0x6f, 0x72, 0x74, 0x49, 0x64, 0x12, 0x1d, 0x0a, 0x0a,
-	0x73, 0x65, 0x73, 0x73, 0x69, 0x6f, 0x6e, 0x5f, 0x69, 0x64, 0x18, 0x02, 0x20, 0x01, 0x28, 0x09,
-	0x52, 0x09, 0x73, 0x65, 0x73, 0x73, 0x69, 0x6f, 0x6e, 0x49, 0x64, 0x12, 0x1d, 0x0a, 0x0a, 0x65,
-	0x78, 0x70, 0x69, 0x72, 0x65, 0x73, 0x5f, 0x61, 0x74, 0x18, 0x03, 0x20, 0x01, 0x28, 0x04, 0x52,
-	0x09, 0x65, 0x78, 0x70, 0x69, 0x72, 0x65, 0x73, 0x41, 0x74, 0x42, 0x84, 0x01, 0x0a, 0x0e, 0x63,
-	0x6f, 0x6d, 0x2e, 0x76, 0x65, 0x72, 0x61, 0x2e, 0x6f, 0x72, 0x62, 0x69, 0x73, 0x42, 0x0c, 0x47,
-	0x65, 0x6e, 0x65, 0x73, 0x69, 0x73, 0x50, 0x72, 0x6f, 0x74, 0x6f, 0x50, 0x01, 0x5a, 0x1b, 0x63,
-	0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x73, 0x64, 0x6b, 0x2e, 0x69, 0x6f, 0x2f, 0x61, 0x70, 0x69, 0x2f,
-	0x76, 0x65, 0x72, 0x61, 0x2f, 0x6f, 0x72, 0x62, 0x69, 0x73, 0xa2, 0x02, 0x03, 0x56, 0x4f, 0x58,
-	0xaa, 0x02, 0x0a, 0x56, 0x65, 0x72, 0x61, 0x2e, 0x4f, 0x72, 0x62, 0x69, 0x73, 0xca, 0x02, 0x0a,
-	0x56, 0x65, 0x72, 0x61, 0x5c, 0x4f, 0x72, 0x62, 0x69, 0x73, 0xe2, 0x02, 0x16, 0x56, 0x65, 0x72,
-	0x61, 0x5c, 0x4f, 0x72, 0x62, 0x69, 0x73, 0x5c, 0x47, 0x50, 0x42, 0x4d, 0x65, 0x74, 0x61, 0x64,
-	0x61, 0x74, 0x61, 0xea, 0x02, 0x0b, 0x56, 0x65, 0x72, 0x61, 0x3a, 0x3a, 0x4f, 0x72, 0x62, 0x69,
-	0x73, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
+	0x67, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x1a, 0x1f, 0x76, 0x65, 0x72, 0x61, 0x2f, 0x6f, 0x72,
+	0x62, 0x69, 0x73, 0x2f, 0x7a, 0x6b, 0x5f, 0x74, 0x69, 0x63, 0x6b, 0x65, 0x74, 0x5f, 0x61, 0x75,
+	0x74, 0x68, 0x2e, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x22, 0xb8, 0x05, 0x0a, 0x0c, 0x47, 0x65, 0x6e,
+	0x65, 0x73, 0x69, 0x73, 0x53, 0x74, 0x61, 0x74, 0x65, 0x12, 0x35, 0x0a, 0x06, 0x70, 0x61, 0x72,
+	0x61, 0x6d, 0x73, 0x18, 0x01, 0x20, 0x01, 0x28, 0x0b, 0x32, 0x12, 0x2e, 0x76, 0x65, 0x72, 0x61,
+	0x2e, 0x6f, 0x72, 0x62, 0x69, 0x73, 0x2e, 0x50, 0x61, 0x72, 0x61, 0x6d, 0x73, 0x42, 0x09, 0xc8,
+	0xde, 0x1f, 0x00, 0xa8, 0xe7, 0xb0, 0x2a, 0x01, 0x52, 0x06, 0x70, 0x61, 0x72, 0x61, 0x6d, 0x73,
+	0x12, 0x31, 0x0a, 0x05, 0x72, 0x69, 0x6e, 0x67, 0x73, 0x18, 0x02, 0x20, 0x03, 0x28, 0x0b, 0x32,
+	0x10, 0x2e, 0x76, 0x65, 0x72, 0x61, 0x2e, 0x6f, 0x72, 0x62, 0x69, 0x73, 0x2e, 0x52, 0x69, 0x6e,
+	0x67, 0x42, 0x09, 0xc8, 0xde, 0x1f, 0x00, 0xa8, 0xe7, 0xb0, 0x2a, 0x01, 0x52, 0x05, 0x72, 0x69,
+	0x6e, 0x67, 0x73, 0x12, 0x3d, 0x0a, 0x09, 0x64, 0x6f, 0x63, 0x75, 0x6d, 0x65, 0x6e, 0x74, 0x73,
+	0x18, 0x03, 0x20, 0x03, 0x28, 0x0b, 0x32, 0x14, 0x2e, 0x76, 0x65, 0x72, 0x61, 0x2e, 0x6f, 0x72,
+	0x62, 0x69, 0x73, 0x2e, 0x44, 0x6f, 0x63, 0x75, 0x6d, 0x65, 0x6e, 0x74, 0x42, 0x09, 0xc8, 0xde,
+	0x1f, 0x00, 0xa8, 0xe7, 0xb0, 0x2a, 0x01, 0x52, 0x09, 0x64, 0x6f, 0x63, 0x75, 0x6d, 0x65, 0x6e,
+	0x74, 0x73, 0x12, 0x4d, 0x0a, 0x0f, 0x6b, 0x65, 0x79, 0x5f, 0x64, 0x65, 0x72, 0x69, 0x76, 0x61,
+	0x74, 0x69, 0x6f, 0x6e, 0x73, 0x18, 0x04, 0x20, 0x03, 0x28, 0x0b, 0x32, 0x19, 0x2e, 0x76, 0x65,
+	0x72, 0x61, 0x2e, 0x6f, 0x72, 0x62, 0x69, 0x73, 0x2e, 0x4b, 0x65, 0x79, 0x44, 0x65, 0x72, 0x69,
+	0x76, 0x61, 0x74, 0x69, 0x6f, 0x6e, 0x42, 0x09, 0xc8, 0xde, 0x1f, 0x00, 0xa8, 0xe7, 0xb0, 0x2a,
+	0x01, 0x52, 0x0e, 0x6b, 0x65, 0x79, 0x44, 0x65, 0x72, 0x69, 0x76, 0x61, 0x74, 0x69, 0x6f, 0x6e,
+	0x73, 0x12, 0x43, 0x0a, 0x0a, 0x6e, 0x6f, 0x64, 0x65, 0x5f, 0x69, 0x6e, 0x66, 0x6f, 0x73, 0x18,
+	0x05, 0x20, 0x03, 0x28, 0x0b, 0x32, 0x19, 0x2e, 0x76, 0x65, 0x72, 0x61, 0x2e, 0x6f, 0x72, 0x62,
+	0x69, 0x73, 0x2e, 0x4e, 0x6f, 0x64, 0x65, 0x49, 0x6e, 0x66, 0x6f, 0x45, 0x6e, 0x74, 0x72, 0x79,
+	0x42, 0x09, 0xc8, 0xde, 0x1f, 0x00, 0xa8, 0xe7, 0xb0, 0x2a, 0x01, 0x52, 0x09, 0x6e, 0x6f, 0x64,
+	0x65, 0x49, 0x6e, 0x66, 0x6f, 0x73, 0x12, 0x4c, 0x0a, 0x0d, 0x6e, 0x6f, 0x64, 0x65, 0x5f, 0x64,
+	0x65, 0x6d, 0x65, 0x72, 0x69, 0x74, 0x73, 0x18, 0x06, 0x20, 0x03, 0x28, 0x0b, 0x32, 0x1c, 0x2e,
+	0x76, 0x65, 0x72, 0x61, 0x2e, 0x6f, 0x72, 0x62, 0x69, 0x73, 0x2e, 0x4e, 0x6f, 0x64, 0x65, 0x44,
+	0x65, 0x6d, 0x65, 0x72, 0x69, 0x74, 0x45, 0x6e, 0x74, 0x72, 0x79, 0x42, 0x09, 0xc8, 0xde, 0x1f,
+	0x00, 0xa8, 0xe7, 0xb0, 0x2a, 0x01, 0x52, 0x0c, 0x6e, 0x6f, 0x64, 0x65, 0x44, 0x65, 0x6d, 0x65,
+	0x72, 0x69, 0x74, 0x73, 0x12, 0x62, 0x0a, 0x15, 0x61, 0x63, 0x63, 0x65, 0x70, 0x74, 0x65, 0x64,
+	0x5f, 0x72, 0x65, 0x70, 0x6f, 0x72, 0x74, 0x5f, 0x70, 0x61, 0x69, 0x72, 0x73, 0x18, 0x07, 0x20,
+	0x03, 0x28, 0x0b, 0x32, 0x23, 0x2e, 0x76, 0x65, 0x72, 0x61, 0x2e, 0x6f, 0x72, 0x62, 0x69, 0x73,
+	0x2e, 0x41, 0x63, 0x63, 0x65, 0x70, 0x74, 0x65, 0x64, 0x52, 0x65, 0x70, 0x6f, 0x72, 0x74, 0x50,
+	0x61, 0x69, 0x72, 0x45, 0x6e, 0x74, 0x72, 0x79, 0x42, 0x09, 0xc8, 0xde, 0x1f, 0x00, 0xa8, 0xe7,
+	0xb0, 0x2a, 0x01, 0x52, 0x13, 0x61, 0x63, 0x63, 0x65, 0x70, 0x74, 0x65, 0x64, 0x52, 0x65, 0x70,
+	0x6f, 0x72, 0x74, 0x50, 0x61, 0x69, 0x72, 0x73, 0x12, 0x4b, 0x0a, 0x0f, 0x7a, 0x6b, 0x5f, 0x74,
+	0x69, 0x63, 0x6b, 0x65, 0x74, 0x5f, 0x61, 0x75, 0x74, 0x68, 0x73, 0x18, 0x08, 0x20, 0x03, 0x28,
+	0x0b, 0x32, 0x18, 0x2e, 0x76, 0x65, 0x72, 0x61, 0x2e, 0x6f, 0x72, 0x62, 0x69, 0x73, 0x2e, 0x5a,
+	0x6b, 0x54, 0x69, 0x63, 0x6b, 0x65, 0x74, 0x41, 0x75, 0x74, 0x68, 0x42, 0x09, 0xc8, 0xde, 0x1f,
+	0x00, 0xa8, 0xe7, 0xb0, 0x2a, 0x01, 0x52, 0x0d, 0x7a, 0x6b, 0x54, 0x69, 0x63, 0x6b, 0x65, 0x74,
+	0x41, 0x75, 0x74, 0x68, 0x73, 0x12, 0x6c, 0x0a, 0x19, 0x7a, 0x6b, 0x5f, 0x74, 0x69, 0x63, 0x6b,
+	0x65, 0x74, 0x5f, 0x61, 0x75, 0x74, 0x68, 0x5f, 0x74, 0x6f, 0x6d, 0x62, 0x73, 0x74, 0x6f, 0x6e,
+	0x65, 0x73, 0x18, 0x09, 0x20, 0x03, 0x28, 0x0b, 0x32, 0x26, 0x2e, 0x76, 0x65, 0x72, 0x61, 0x2e,
+	0x6f, 0x72, 0x62, 0x69, 0x73, 0x2e, 0x5a, 0x6b, 0x54, 0x69, 0x63, 0x6b, 0x65, 0x74, 0x41, 0x75,
+	0x74, 0x68, 0x54, 0x6f, 0x6d, 0x62, 0x73, 0x74, 0x6f, 0x6e, 0x65, 0x45, 0x6e, 0x74, 0x72, 0x79,
+	0x42, 0x09, 0xc8, 0xde, 0x1f, 0x00, 0xa8, 0xe7, 0xb0, 0x2a, 0x01, 0x52, 0x16, 0x7a, 0x6b, 0x54,
+	0x69, 0x63, 0x6b, 0x65, 0x74, 0x41, 0x75, 0x74, 0x68, 0x54, 0x6f, 0x6d, 0x62, 0x73, 0x74, 0x6f,
+	0x6e, 0x65, 0x73, 0x22, 0x8a, 0x01, 0x0a, 0x10, 0x4e, 0x6f, 0x64, 0x65, 0x44, 0x65, 0x6d, 0x65,
+	0x72, 0x69, 0x74, 0x45, 0x6e, 0x74, 0x72, 0x79, 0x12, 0x17, 0x0a, 0x07, 0x72, 0x69, 0x6e, 0x67,
+	0x5f, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x52, 0x06, 0x72, 0x69, 0x6e, 0x67, 0x49,
+	0x64, 0x12, 0x19, 0x0a, 0x08, 0x6e, 0x6f, 0x64, 0x65, 0x5f, 0x6b, 0x65, 0x79, 0x18, 0x02, 0x20,
+	0x01, 0x28, 0x09, 0x52, 0x07, 0x6e, 0x6f, 0x64, 0x65, 0x4b, 0x65, 0x79, 0x12, 0x16, 0x0a, 0x06,
+	0x70, 0x6f, 0x69, 0x6e, 0x74, 0x73, 0x18, 0x03, 0x20, 0x01, 0x28, 0x04, 0x52, 0x06, 0x70, 0x6f,
+	0x69, 0x6e, 0x74, 0x73, 0x12, 0x2a, 0x0a, 0x11, 0x77, 0x69, 0x6e, 0x64, 0x6f, 0x77, 0x5f, 0x73,
+	0x74, 0x61, 0x72, 0x74, 0x65, 0x64, 0x5f, 0x61, 0x74, 0x18, 0x04, 0x20, 0x01, 0x28, 0x04, 0x52,
+	0x0f, 0x77, 0x69, 0x6e, 0x64, 0x6f, 0x77, 0x53, 0x74, 0x61, 0x72, 0x74, 0x65, 0x64, 0x41, 0x74,
+	0x22, 0x74, 0x0a, 0x17, 0x41, 0x63, 0x63, 0x65, 0x70, 0x74, 0x65, 0x64, 0x52, 0x65, 0x70, 0x6f,
+	0x72, 0x74, 0x50, 0x61, 0x69, 0x72, 0x45, 0x6e, 0x74, 0x72, 0x79, 0x12, 0x1b, 0x0a, 0x09, 0x72,
+	0x65, 0x70, 0x6f, 0x72, 0x74, 0x5f, 0x69, 0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x52, 0x08,
+	0x72, 0x65, 0x70, 0x6f, 0x72, 0x74, 0x49, 0x64, 0x12, 0x1d, 0x0a, 0x0a, 0x73, 0x65, 0x73, 0x73,
+	0x69, 0x6f, 0x6e, 0x5f, 0x69, 0x64, 0x18, 0x02, 0x20, 0x01, 0x28, 0x09, 0x52, 0x09, 0x73, 0x65,
+	0x73, 0x73, 0x69, 0x6f, 0x6e, 0x49, 0x64, 0x12, 0x1d, 0x0a, 0x0a, 0x65, 0x78, 0x70, 0x69, 0x72,
+	0x65, 0x73, 0x5f, 0x61, 0x74, 0x18, 0x03, 0x20, 0x01, 0x28, 0x04, 0x52, 0x09, 0x65, 0x78, 0x70,
+	0x69, 0x72, 0x65, 0x73, 0x41, 0x74, 0x22, 0x55, 0x0a, 0x1a, 0x5a, 0x6b, 0x54, 0x69, 0x63, 0x6b,
+	0x65, 0x74, 0x41, 0x75, 0x74, 0x68, 0x54, 0x6f, 0x6d, 0x62, 0x73, 0x74, 0x6f, 0x6e, 0x65, 0x45,
+	0x6e, 0x74, 0x72, 0x79, 0x12, 0x1b, 0x0a, 0x09, 0x6f, 0x62, 0x6a, 0x65, 0x63, 0x74, 0x5f, 0x69,
+	0x64, 0x18, 0x01, 0x20, 0x01, 0x28, 0x09, 0x52, 0x08, 0x6f, 0x62, 0x6a, 0x65, 0x63, 0x74, 0x49,
+	0x64, 0x12, 0x1a, 0x0a, 0x08, 0x72, 0x65, 0x76, 0x69, 0x73, 0x69, 0x6f, 0x6e, 0x18, 0x02, 0x20,
+	0x01, 0x28, 0x04, 0x52, 0x08, 0x72, 0x65, 0x76, 0x69, 0x73, 0x69, 0x6f, 0x6e, 0x42, 0x84, 0x01,
+	0x0a, 0x0e, 0x63, 0x6f, 0x6d, 0x2e, 0x76, 0x65, 0x72, 0x61, 0x2e, 0x6f, 0x72, 0x62, 0x69, 0x73,
+	0x42, 0x0c, 0x47, 0x65, 0x6e, 0x65, 0x73, 0x69, 0x73, 0x50, 0x72, 0x6f, 0x74, 0x6f, 0x50, 0x01,
+	0x5a, 0x1b, 0x63, 0x6f, 0x73, 0x6d, 0x6f, 0x73, 0x73, 0x64, 0x6b, 0x2e, 0x69, 0x6f, 0x2f, 0x61,
+	0x70, 0x69, 0x2f, 0x76, 0x65, 0x72, 0x61, 0x2f, 0x6f, 0x72, 0x62, 0x69, 0x73, 0xa2, 0x02, 0x03,
+	0x56, 0x4f, 0x58, 0xaa, 0x02, 0x0a, 0x56, 0x65, 0x72, 0x61, 0x2e, 0x4f, 0x72, 0x62, 0x69, 0x73,
+	0xca, 0x02, 0x0a, 0x56, 0x65, 0x72, 0x61, 0x5c, 0x4f, 0x72, 0x62, 0x69, 0x73, 0xe2, 0x02, 0x16,
+	0x56, 0x65, 0x72, 0x61, 0x5c, 0x4f, 0x72, 0x62, 0x69, 0x73, 0x5c, 0x47, 0x50, 0x42, 0x4d, 0x65,
+	0x74, 0x61, 0x64, 0x61, 0x74, 0x61, 0xea, 0x02, 0x0b, 0x56, 0x65, 0x72, 0x61, 0x3a, 0x3a, 0x4f,
+	0x72, 0x62, 0x69, 0x73, 0x62, 0x06, 0x70, 0x72, 0x6f, 0x74, 0x6f, 0x33,
 }
 
 var (
@@ -2686,30 +3512,34 @@ func file_vera_orbis_genesis_proto_rawDescGZIP() []byte {
 	return file_vera_orbis_genesis_proto_rawDescData
 }
 
-var file_vera_orbis_genesis_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_vera_orbis_genesis_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_vera_orbis_genesis_proto_goTypes = []interface{}{
-	(*GenesisState)(nil),            // 0: vera.orbis.GenesisState
-	(*NodeDemeritEntry)(nil),        // 1: vera.orbis.NodeDemeritEntry
-	(*AcceptedReportPairEntry)(nil), // 2: vera.orbis.AcceptedReportPairEntry
-	(*Params)(nil),                  // 3: vera.orbis.Params
-	(*Ring)(nil),                    // 4: vera.orbis.Ring
-	(*Document)(nil),                // 5: vera.orbis.Document
-	(*KeyDerivation)(nil),           // 6: vera.orbis.KeyDerivation
-	(*NodeInfoEntry)(nil),           // 7: vera.orbis.NodeInfoEntry
+	(*GenesisState)(nil),               // 0: vera.orbis.GenesisState
+	(*NodeDemeritEntry)(nil),           // 1: vera.orbis.NodeDemeritEntry
+	(*AcceptedReportPairEntry)(nil),    // 2: vera.orbis.AcceptedReportPairEntry
+	(*ZkTicketAuthTombstoneEntry)(nil), // 3: vera.orbis.ZkTicketAuthTombstoneEntry
+	(*Params)(nil),                     // 4: vera.orbis.Params
+	(*Ring)(nil),                       // 5: vera.orbis.Ring
+	(*Document)(nil),                   // 6: vera.orbis.Document
+	(*KeyDerivation)(nil),              // 7: vera.orbis.KeyDerivation
+	(*NodeInfoEntry)(nil),              // 8: vera.orbis.NodeInfoEntry
+	(*ZkTicketAuth)(nil),               // 9: vera.orbis.ZkTicketAuth
 }
 var file_vera_orbis_genesis_proto_depIdxs = []int32{
-	3, // 0: vera.orbis.GenesisState.params:type_name -> vera.orbis.Params
-	4, // 1: vera.orbis.GenesisState.rings:type_name -> vera.orbis.Ring
-	5, // 2: vera.orbis.GenesisState.documents:type_name -> vera.orbis.Document
-	6, // 3: vera.orbis.GenesisState.key_derivations:type_name -> vera.orbis.KeyDerivation
-	7, // 4: vera.orbis.GenesisState.node_infos:type_name -> vera.orbis.NodeInfoEntry
+	4, // 0: vera.orbis.GenesisState.params:type_name -> vera.orbis.Params
+	5, // 1: vera.orbis.GenesisState.rings:type_name -> vera.orbis.Ring
+	6, // 2: vera.orbis.GenesisState.documents:type_name -> vera.orbis.Document
+	7, // 3: vera.orbis.GenesisState.key_derivations:type_name -> vera.orbis.KeyDerivation
+	8, // 4: vera.orbis.GenesisState.node_infos:type_name -> vera.orbis.NodeInfoEntry
 	1, // 5: vera.orbis.GenesisState.node_demerits:type_name -> vera.orbis.NodeDemeritEntry
 	2, // 6: vera.orbis.GenesisState.accepted_report_pairs:type_name -> vera.orbis.AcceptedReportPairEntry
-	7, // [7:7] is the sub-list for method output_type
-	7, // [7:7] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	9, // 7: vera.orbis.GenesisState.zk_ticket_auths:type_name -> vera.orbis.ZkTicketAuth
+	3, // 8: vera.orbis.GenesisState.zk_ticket_auth_tombstones:type_name -> vera.orbis.ZkTicketAuthTombstoneEntry
+	9, // [9:9] is the sub-list for method output_type
+	9, // [9:9] is the sub-list for method input_type
+	9, // [9:9] is the sub-list for extension type_name
+	9, // [9:9] is the sub-list for extension extendee
+	0, // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_vera_orbis_genesis_proto_init() }
@@ -2722,6 +3552,7 @@ func file_vera_orbis_genesis_proto_init() {
 	file_vera_orbis_node_info_proto_init()
 	file_vera_orbis_params_proto_init()
 	file_vera_orbis_ring_proto_init()
+	file_vera_orbis_zk_ticket_auth_proto_init()
 	if !protoimpl.UnsafeEnabled {
 		file_vera_orbis_genesis_proto_msgTypes[0].Exporter = func(v interface{}, i int) interface{} {
 			switch v := v.(*GenesisState); i {
@@ -2759,6 +3590,18 @@ func file_vera_orbis_genesis_proto_init() {
 				return nil
 			}
 		}
+		file_vera_orbis_genesis_proto_msgTypes[3].Exporter = func(v interface{}, i int) interface{} {
+			switch v := v.(*ZkTicketAuthTombstoneEntry); i {
+			case 0:
+				return &v.state
+			case 1:
+				return &v.sizeCache
+			case 2:
+				return &v.unknownFields
+			default:
+				return nil
+			}
+		}
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -2766,7 +3609,7 @@ func file_vera_orbis_genesis_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: file_vera_orbis_genesis_proto_rawDesc,
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
