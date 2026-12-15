@@ -2,6 +2,7 @@ package keeper
 
 import (
 	"context"
+	"math"
 	"slices"
 
 	errorsmod "cosmossdk.io/errors"
@@ -1208,4 +1209,121 @@ func (k *Keeper) StoreKeyDerivation(goCtx context.Context, msg *types.MsgStoreKe
 	}
 
 	return &types.MsgStoreKeyDerivationResponse{KeyDerivationId: keyDerivationID}, nil
+}
+
+// SetZkTicketAuth installs or updates the ZK ticket-authorization
+// side-record for an existing KeyDerivation or Document. Authorized by
+// requiring the tx signer (resolved to a DID) to be either the target's
+// registered ACP owner, or an actor the target's own policy_id grants
+// ACPPermissionUpdateZkTicketAuth on (resource, object_id) (see
+// ensureZkTicketAuthAuthorized) -- not a bare creator_did comparison, and
+// not a ring-governed change either: this is the object's ACP owner (who
+// may delegate routine rotation to others purely through that policy's own
+// relation graph) managing their own configuration, with real ACP-native
+// ownership (transferable/revocable via ACP's own object lifecycle), not an
+// ad hoc orbis-chain field. expected_revision is a compare-and-swap
+// precondition: 0 to install for the first time (no record exists yet and
+// never has), or the revision believed to be current to update it -- or,
+// for an object_id that was previously retired, the value
+// GetZkTicketAuthRevision now reads for it (one past the revision it was
+// retired at), never 0 again; see PutZkTicketAuthTombstone.
+func (k *Keeper) SetZkTicketAuth(goCtx context.Context, msg *types.MsgSetZkTicketAuth) (*types.MsgSetZkTicketAuthResponse, error) {
+	ctx := sdk.UnwrapSDKContext(goCtx)
+
+	actorDID, err := k.GetAcpKeeper().GetActorDID(ctx, msg.Creator)
+	if err != nil {
+		return nil, err
+	}
+
+	policyID, resource, err := k.resolveZkTicketAuthTarget(goCtx, msg.ObjectId)
+	if err != nil {
+		return nil, err
+	}
+	if err := k.ensureZkTicketAuthAuthorized(goCtx, policyID, resource, msg.ObjectId, actorDID); err != nil {
+		return nil, err
+	}
+
+	currentRevision := k.GetZkTicketAuthRevision(goCtx, msg.ObjectId)
+	if msg.ExpectedRevision != currentRevision {
+		return nil, types.ErrZkTicketAuthRevisionMismatch
+	}
+	if currentRevision == math.MaxUint64 {
+		return nil, types.ErrZkTicketAuthRevisionExhausted
+	}
+
+	newRevision := currentRevision + 1
+	record := types.ZkTicketAuth{
+		ObjectId:               msg.ObjectId,
+		Revision:               newRevision,
+		OwnerSecretCommitment:  msg.OwnerSecretCommitment,
+		SuiteId:                msg.SuiteId,
+		CircuitVersion:         msg.CircuitVersion,
+		VerifyingKey:           msg.VerifyingKey,
+		ProvingArtifactsDigest: msg.ProvingArtifactsDigest,
+		RequireAcp:             msg.RequireAcp,
+	}
+	k.PutZkTicketAuth(goCtx, record)
+	// The record is active again: any tombstone left from a prior
+	// retirement is now stale, unreachable state -- see
+	// DeleteZkTicketAuthTombstone's doc comment.
+	k.DeleteZkTicketAuthTombstone(goCtx, msg.ObjectId)
+
+	if err := ctx.EventManager().EmitTypedEvent(&types.EventZkTicketAuthSet{
+		ObjectId:   msg.ObjectId,
+		CreatorDid: actorDID,
+		Revision:   newRevision,
+	}); err != nil {
+		return nil, err
+	}
+
+	return &types.MsgSetZkTicketAuthResponse{Revision: newRevision}, nil
+}
+
+// RetireZkTicketAuth deletes the ZK ticket-authorization side-record for an
+// existing KeyDerivation or Document, authorized the same way as
+// SetZkTicketAuth: the tx signer must be either the target's registered
+// ACP owner or an actor the target's own policy_id grants
+// ACPPermissionUpdateZkTicketAuth on (resource, object_id).
+func (k *Keeper) RetireZkTicketAuth(goCtx context.Context, msg *types.MsgRetireZkTicketAuth) (*types.MsgRetireZkTicketAuthResponse, error) {
+	ctx := sdk.UnwrapSDKContext(goCtx)
+
+	actorDID, err := k.GetAcpKeeper().GetActorDID(ctx, msg.Creator)
+	if err != nil {
+		return nil, err
+	}
+
+	policyID, resource, err := k.resolveZkTicketAuthTarget(goCtx, msg.ObjectId)
+	if err != nil {
+		return nil, err
+	}
+	if err := k.ensureZkTicketAuthAuthorized(goCtx, policyID, resource, msg.ObjectId, actorDID); err != nil {
+		return nil, err
+	}
+
+	existing := k.GetZkTicketAuth(goCtx, msg.ObjectId)
+	if existing == nil {
+		return nil, types.ErrZkTicketAuthNotFound
+	}
+	if msg.ExpectedRevision != existing.Revision {
+		return nil, types.ErrZkTicketAuthRevisionMismatch
+	}
+	if existing.Revision == math.MaxUint64 {
+		return nil, types.ErrZkTicketAuthRevisionExhausted
+	}
+
+	k.DeleteZkTicketAuth(goCtx, msg.ObjectId)
+	// +1, not existing.Revision itself: see PutZkTicketAuthTombstone's doc
+	// comment for why a bare copy of the revision retirement just read
+	// would let a signed, held-back request from right before retirement
+	// reinstall the retired authorization.
+	k.PutZkTicketAuthTombstone(goCtx, msg.ObjectId, existing.Revision+1)
+
+	if err := ctx.EventManager().EmitTypedEvent(&types.EventZkTicketAuthRetired{
+		ObjectId:   msg.ObjectId,
+		CreatorDid: actorDID,
+	}); err != nil {
+		return nil, err
+	}
+
+	return &types.MsgRetireZkTicketAuthResponse{}, nil
 }

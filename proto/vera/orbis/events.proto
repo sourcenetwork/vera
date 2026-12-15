@@ -31,6 +31,21 @@ message EventKeyDerivationStored {
   string creator_did = 2;
 }
 
+// EventZkTicketAuthSet is emitted when a ZK ticket-authorization
+// side-record is installed or updated for a KeyDerivation or Document.
+message EventZkTicketAuthSet {
+  string object_id = 1;
+  string creator_did = 2;
+  uint64 revision = 3;
+}
+
+// EventZkTicketAuthRetired is emitted when a ZK ticket-authorization
+// side-record is deleted for a KeyDerivation or Document.
+message EventZkTicketAuthRetired {
+  string object_id = 1;
+  string creator_did = 2;
+}
+
 // EventNodeInfoCreated is emitted when a node info record is created.
 message EventNodeInfoCreated {
   string peer_id = 1;

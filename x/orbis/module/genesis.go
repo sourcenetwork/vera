@@ -36,6 +36,12 @@ func InitGenesis(ctx sdk.Context, k *keeper.Keeper, genState types.GenesisState)
 	for _, entry := range genState.AcceptedReportPairs {
 		k.SetAcceptedReportPair(ctx, entry.ReportId, entry.SessionId, entry.ExpiresAt)
 	}
+	for _, record := range genState.ZkTicketAuths {
+		k.PutZkTicketAuth(ctx, record)
+	}
+	for _, entry := range genState.ZkTicketAuthTombstones {
+		k.PutZkTicketAuthTombstone(ctx, entry.ObjectId, entry.Revision)
+	}
 }
 
 // ExportGenesis returns the module's exported genesis.
@@ -48,5 +54,7 @@ func ExportGenesis(ctx sdk.Context, k *keeper.Keeper) *types.GenesisState {
 	genesis.NodeInfos = k.GetAllNodeInfos(ctx)
 	genesis.NodeDemerits = k.GetAllNodeDemerits(ctx)
 	genesis.AcceptedReportPairs = k.GetAllAcceptedReportPairs(ctx)
+	genesis.ZkTicketAuths = k.GetAllZkTicketAuths(ctx)
+	genesis.ZkTicketAuthTombstones = k.GetAllZkTicketAuthTombstones(ctx)
 	return genesis
 }

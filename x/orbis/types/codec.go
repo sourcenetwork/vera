@@ -25,6 +25,8 @@ func RegisterInterfaces(registry cdctypes.InterfaceRegistry) {
 		&MsgSubmitReport{},
 		&MsgStoreDocument{},
 		&MsgStoreKeyDerivation{},
+		&MsgSetZkTicketAuth{},
+		&MsgRetireZkTicketAuth{},
 		&MsgCreateNodeInfo{},
 		&MsgUpdateNodePeerId{},
 		&MsgTransferNodeController{},

@@ -36,6 +36,8 @@ const (
 	Msg_SubmitReport_FullMethodName                            = "/vera.orbis.Msg/SubmitReport"
 	Msg_StoreDocument_FullMethodName                           = "/vera.orbis.Msg/StoreDocument"
 	Msg_StoreKeyDerivation_FullMethodName                      = "/vera.orbis.Msg/StoreKeyDerivation"
+	Msg_SetZkTicketAuth_FullMethodName                         = "/vera.orbis.Msg/SetZkTicketAuth"
+	Msg_RetireZkTicketAuth_FullMethodName                      = "/vera.orbis.Msg/RetireZkTicketAuth"
 	Msg_CreateNodeInfo_FullMethodName                          = "/vera.orbis.Msg/CreateNodeInfo"
 	Msg_UpdateNodePeerId_FullMethodName                        = "/vera.orbis.Msg/UpdateNodePeerId"
 	Msg_TransferNodeController_FullMethodName                  = "/vera.orbis.Msg/TransferNodeController"
@@ -70,6 +72,8 @@ type MsgClient interface {
 	SubmitReport(ctx context.Context, in *MsgSubmitReport, opts ...grpc.CallOption) (*MsgSubmitReportResponse, error)
 	StoreDocument(ctx context.Context, in *MsgStoreDocument, opts ...grpc.CallOption) (*MsgStoreDocumentResponse, error)
 	StoreKeyDerivation(ctx context.Context, in *MsgStoreKeyDerivation, opts ...grpc.CallOption) (*MsgStoreKeyDerivationResponse, error)
+	SetZkTicketAuth(ctx context.Context, in *MsgSetZkTicketAuth, opts ...grpc.CallOption) (*MsgSetZkTicketAuthResponse, error)
+	RetireZkTicketAuth(ctx context.Context, in *MsgRetireZkTicketAuth, opts ...grpc.CallOption) (*MsgRetireZkTicketAuthResponse, error)
 	CreateNodeInfo(ctx context.Context, in *MsgCreateNodeInfo, opts ...grpc.CallOption) (*MsgCreateNodeInfoResponse, error)
 	UpdateNodePeerId(ctx context.Context, in *MsgUpdateNodePeerId, opts ...grpc.CallOption) (*MsgUpdateNodePeerIdResponse, error)
 	TransferNodeController(ctx context.Context, in *MsgTransferNodeController, opts ...grpc.CallOption) (*MsgTransferNodeControllerResponse, error)
@@ -256,6 +260,26 @@ func (c *msgClient) StoreKeyDerivation(ctx context.Context, in *MsgStoreKeyDeriv
 	return out, nil
 }
 
+func (c *msgClient) SetZkTicketAuth(ctx context.Context, in *MsgSetZkTicketAuth, opts ...grpc.CallOption) (*MsgSetZkTicketAuthResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MsgSetZkTicketAuthResponse)
+	err := c.cc.Invoke(ctx, Msg_SetZkTicketAuth_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *msgClient) RetireZkTicketAuth(ctx context.Context, in *MsgRetireZkTicketAuth, opts ...grpc.CallOption) (*MsgRetireZkTicketAuthResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MsgRetireZkTicketAuthResponse)
+	err := c.cc.Invoke(ctx, Msg_RetireZkTicketAuth_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *msgClient) CreateNodeInfo(ctx context.Context, in *MsgCreateNodeInfo, opts ...grpc.CallOption) (*MsgCreateNodeInfoResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(MsgCreateNodeInfoResponse)
@@ -342,6 +366,8 @@ type MsgServer interface {
 	SubmitReport(context.Context, *MsgSubmitReport) (*MsgSubmitReportResponse, error)
 	StoreDocument(context.Context, *MsgStoreDocument) (*MsgStoreDocumentResponse, error)
 	StoreKeyDerivation(context.Context, *MsgStoreKeyDerivation) (*MsgStoreKeyDerivationResponse, error)
+	SetZkTicketAuth(context.Context, *MsgSetZkTicketAuth) (*MsgSetZkTicketAuthResponse, error)
+	RetireZkTicketAuth(context.Context, *MsgRetireZkTicketAuth) (*MsgRetireZkTicketAuthResponse, error)
 	CreateNodeInfo(context.Context, *MsgCreateNodeInfo) (*MsgCreateNodeInfoResponse, error)
 	UpdateNodePeerId(context.Context, *MsgUpdateNodePeerId) (*MsgUpdateNodePeerIdResponse, error)
 	TransferNodeController(context.Context, *MsgTransferNodeController) (*MsgTransferNodeControllerResponse, error)
@@ -408,6 +434,12 @@ func (UnimplementedMsgServer) StoreDocument(context.Context, *MsgStoreDocument) 
 }
 func (UnimplementedMsgServer) StoreKeyDerivation(context.Context, *MsgStoreKeyDerivation) (*MsgStoreKeyDerivationResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method StoreKeyDerivation not implemented")
+}
+func (UnimplementedMsgServer) SetZkTicketAuth(context.Context, *MsgSetZkTicketAuth) (*MsgSetZkTicketAuthResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetZkTicketAuth not implemented")
+}
+func (UnimplementedMsgServer) RetireZkTicketAuth(context.Context, *MsgRetireZkTicketAuth) (*MsgRetireZkTicketAuthResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RetireZkTicketAuth not implemented")
 }
 func (UnimplementedMsgServer) CreateNodeInfo(context.Context, *MsgCreateNodeInfo) (*MsgCreateNodeInfoResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateNodeInfo not implemented")
@@ -754,6 +786,42 @@ func _Msg_StoreKeyDerivation_Handler(srv interface{}, ctx context.Context, dec f
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Msg_SetZkTicketAuth_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgSetZkTicketAuth)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).SetZkTicketAuth(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Msg_SetZkTicketAuth_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).SetZkTicketAuth(ctx, req.(*MsgSetZkTicketAuth))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Msg_RetireZkTicketAuth_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgRetireZkTicketAuth)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).RetireZkTicketAuth(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Msg_RetireZkTicketAuth_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).RetireZkTicketAuth(ctx, req.(*MsgRetireZkTicketAuth))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Msg_CreateNodeInfo_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(MsgCreateNodeInfo)
 	if err := dec(in); err != nil {
@@ -936,6 +1004,14 @@ var Msg_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "StoreKeyDerivation",
 			Handler:    _Msg_StoreKeyDerivation_Handler,
+		},
+		{
+			MethodName: "SetZkTicketAuth",
+			Handler:    _Msg_SetZkTicketAuth_Handler,
+		},
+		{
+			MethodName: "RetireZkTicketAuth",
+			Handler:    _Msg_RetireZkTicketAuth_Handler,
 		},
 		{
 			MethodName: "CreateNodeInfo",

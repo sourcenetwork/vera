@@ -8,6 +8,7 @@ import "vera/orbis/key_derivation.proto";
 import "vera/orbis/node_info.proto";
 import "vera/orbis/params.proto";
 import "vera/orbis/ring.proto";
+import "vera/orbis/zk_ticket_auth.proto";
 
 option go_package = "github.com/sourcenetwork/vera/x/orbis/types";
 
@@ -41,6 +42,14 @@ message GenesisState {
     (gogoproto.nullable) = false,
     (amino.dont_omitempty) = true
   ];
+  repeated ZkTicketAuth zk_ticket_auths = 8 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
+  repeated ZkTicketAuthTombstoneEntry zk_ticket_auth_tombstones = 9 [
+    (gogoproto.nullable) = false,
+    (amino.dont_omitempty) = true
+  ];
 }
 
 // NodeDemeritEntry pairs a ring/node demerit score with its reset window.
@@ -56,4 +65,13 @@ message AcceptedReportPairEntry {
   string report_id = 1;
   string session_id = 2;
   uint64 expires_at = 3;
+}
+
+// ZkTicketAuthTombstoneEntry records the last revision a since-retired
+// ZkTicketAuth record reached, for an object_id with no currently
+// installed record -- see PutZkTicketAuthTombstone in
+// x/orbis/keeper/zk_ticket_auth.go.
+message ZkTicketAuthTombstoneEntry {
+  string object_id = 1;
+  uint64 revision = 2;
 }
