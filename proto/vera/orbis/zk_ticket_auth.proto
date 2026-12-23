@@ -33,5 +33,5 @@ message ZkTicketAuth {
   // or email) alongside the ticket itself; ACP then runs against that
   // second identity. `false` (the default) is the original, ticket-only
   // behavior.
-  bool require_acp = 8;
+  bool require_ticket_and_acp = 8;
 }

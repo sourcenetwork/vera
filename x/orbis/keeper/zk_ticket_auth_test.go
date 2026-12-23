@@ -164,7 +164,7 @@ func TestMsgServer_SetAndRetireZkTicketAuth(t *testing.T) {
 		CircuitVersion:         1,
 		VerifyingKey:           "bb",
 		ProvingArtifactsDigest: "cc",
-		RequireAcp:             true,
+		RequireTicketAndAcp:    true,
 	})
 	require.NoError(t, err)
 	require.Equal(t, uint64(1), setResp.Revision)
@@ -175,7 +175,7 @@ func TestMsgServer_SetAndRetireZkTicketAuth(t *testing.T) {
 	require.Equal(t, "aa", record.OwnerSecretCommitment)
 	require.Equal(t, "bb", record.VerifyingKey)
 	require.Equal(t, "cc", record.ProvingArtifactsDigest)
-	require.True(t, record.RequireAcp)
+	require.True(t, record.RequireTicketAndAcp)
 
 	// A stale expected_revision on update is rejected, and leaves the
 	// record untouched.
@@ -202,9 +202,9 @@ func TestMsgServer_SetAndRetireZkTicketAuth(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, uint64(2), setResp2.Revision)
 	require.Equal(t, "dd", k.GetZkTicketAuth(baseCtx, objectID).OwnerSecretCommitment)
-	// require_acp is replaced wholesale on every update, not merged with the
+	// require_ticket_and_acp is replaced wholesale on every update, not merged with the
 	// prior record -- omitting it here turns it back off.
-	require.False(t, k.GetZkTicketAuth(baseCtx, objectID).RequireAcp)
+	require.False(t, k.GetZkTicketAuth(baseCtx, objectID).RequireTicketAndAcp)
 
 	// A non-owner cannot retire it either.
 	_, err = k.RetireZkTicketAuth(otherCtx, &types.MsgRetireZkTicketAuth{
@@ -308,12 +308,12 @@ func TestMsgServer_SetZkTicketAuth_PolicyDelegatedUpdater(t *testing.T) {
 		OwnerSecretCommitment: "ee",
 		SuiteId:               "groth16-bls12-381-v1",
 		VerifyingKey:          "bb",
-		RequireAcp:            true,
+		RequireTicketAndAcp:   true,
 	})
 	require.NoError(t, err)
 	require.Equal(t, uint64(2), setResp.Revision)
 	require.Equal(t, "ee", k.GetZkTicketAuth(baseCtx, objectID).OwnerSecretCommitment)
-	require.True(t, k.GetZkTicketAuth(baseCtx, objectID).RequireAcp)
+	require.True(t, k.GetZkTicketAuth(baseCtx, objectID).RequireTicketAndAcp)
 
 	// A third actor, with no relation on the object at all, is still
 	// rejected.
@@ -339,7 +339,7 @@ func TestMsgServer_SetZkTicketAuth_PolicyDelegatedUpdater(t *testing.T) {
 
 // TestMsgServer_SetZkTicketAuth_UndeclaredPermissionHasNoDelegation uses
 // testZkTicketAuthPolicyNoPermission, a policy that registers its objects
-// in ACP (as require_acp's own secondary-identity check already demands)
+// in ACP (as require_ticket_and_acp's own secondary-identity check already demands)
 // but never declares update_zk_ticket_auth on its resource type at all --
 // confirming that
 // ensureZkTicketAuthAuthorized still lets the owner through (no schema

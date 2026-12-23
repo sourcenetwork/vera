@@ -1260,7 +1260,7 @@ func (k *Keeper) SetZkTicketAuth(goCtx context.Context, msg *types.MsgSetZkTicke
 		CircuitVersion:         msg.CircuitVersion,
 		VerifyingKey:           msg.VerifyingKey,
 		ProvingArtifactsDigest: msg.ProvingArtifactsDigest,
-		RequireAcp:             msg.RequireAcp,
+		RequireTicketAndAcp:    msg.RequireTicketAndAcp,
 	}
 	k.PutZkTicketAuth(goCtx, record)
 	// The record is active again: any tombstone left from a prior
