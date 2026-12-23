@@ -160,9 +160,9 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 				},
 				{
 					RpcMethod:      "SetZkTicketAuth",
-					Use:            "set-zk-ticket-auth [object_id] [expected_revision] [owner_secret_commitment] [suite_id] [circuit_version] [verifying_key] [proving_artifacts_digest] [require_acp]",
+					Use:            "set-zk-ticket-auth [object_id] [expected_revision] [owner_secret_commitment] [suite_id] [circuit_version] [verifying_key] [proving_artifacts_digest] [require_ticket_and_acp]",
 					Short:          "Install or update a ZK ticket-authorization side-record for a key derivation or document",
-					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "object_id"}, {ProtoField: "expected_revision"}, {ProtoField: "owner_secret_commitment"}, {ProtoField: "suite_id"}, {ProtoField: "circuit_version"}, {ProtoField: "verifying_key"}, {ProtoField: "proving_artifacts_digest"}, {ProtoField: "require_acp"}},
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "object_id"}, {ProtoField: "expected_revision"}, {ProtoField: "owner_secret_commitment"}, {ProtoField: "suite_id"}, {ProtoField: "circuit_version"}, {ProtoField: "verifying_key"}, {ProtoField: "proving_artifacts_digest"}, {ProtoField: "require_ticket_and_acp"}},
 				},
 				{
 					RpcMethod:      "RetireZkTicketAuth",

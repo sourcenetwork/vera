@@ -141,7 +141,7 @@ func TestGenesisRoundTrip(t *testing.T) {
 		CircuitVersion:         1,
 		VerifyingKey:           "bb",
 		ProvingArtifactsDigest: "cc",
-		RequireAcp:             true,
+		RequireTicketAndAcp:    true,
 	}
 	expectedZkTicketAuthTombstone := types.ZkTicketAuthTombstoneEntry{
 		ObjectId: "document-1",

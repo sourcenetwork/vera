@@ -69,7 +69,7 @@ func (k *Keeper) ensureRingCreatePermission(goCtx context.Context, policyID stri
 // placeholder string, never actually created -- is simply not an owner and
 // not archived either, so it still falls through to the permission
 // fallback like any other non-owner case (required today for
-// require_acp's own secondary-identity check to ever succeed, which needs
+// require_ticket_and_acp's own secondary-identity check to ever succeed, which needs
 // no ACP object registration up front). A policy that never declares this
 // permission on the resource simply has no non-owner delegation available;
 // VerifyAccessRequest's resulting error (e.g. "permission not found") is
